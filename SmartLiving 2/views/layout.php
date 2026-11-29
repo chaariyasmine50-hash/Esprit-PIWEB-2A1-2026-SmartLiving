@@ -35,6 +35,7 @@ $activePage = $activePage ?? '';
         <?php if ($isLogged): ?>
             <a href="index.php?action=dashboard" class="<?= $activePage === 'dashboard' ? 'active' : '' ?>">Home</a>
             <a href="index.php?action=profile" class="<?= $activePage === 'profile' ? 'active' : '' ?>">My profile</a>
+            <a href="index.php?action=incident_categories" class="<?= $activePage === 'categories' ? 'active' : '' ?>">Incident categories</a>
             <?php if ($isAdmin): ?>
                 <a href="index.php?action=admin">Admin panel</a>
             <?php endif; ?>

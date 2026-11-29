@@ -38,10 +38,15 @@ Smart Living is a web platform that connects citizens and their municipality. Ci
 
 **Roles:** `user` (citizen → front office) and `admin` (back office). Every sensitive page checks the role on the server (`requireAuth()` / `requireRole('admin')`). A user who opens an admin URL gets **403 – Access denied**. A blocked account cannot log in and is logged out immediately.
 
+### Urban Reporting – incident categories
+- Administrators manage categories at `?action=admin_incident_categories`; create, edit, activate/deactivate, and delete-unused-category actions are protected by role checks and CSRF tokens.
+- Signed-in users can browse active categories at `?action=incident_categories`.
+- The category table is related to incidents through `incident.category_id`.
+
 ### Modules (one per team member)
 | Module | Entities |
 |---|---|
-| Urban Reporting | Incident, Task |
+| Urban Reporting | Incident, IncidentCategory, Task |
 | Green Events | GreenEvent, EventParticipation |
 | Forum | Post, Comment |
 | Green Rewards | Reward, Redemption |
@@ -66,9 +71,11 @@ SmartLiving/
 │   └── database.php          # PDO connection (Singleton)
 ├── controllers/
 │   ├── AuthController.php    # register, login, logout, sessions, roles, CSRF
-│   └── UserController.php    # user CRUD + profile
+│   ├── UserController.php    # user CRUD + profile
+│   └── IncidentCategoryController.php # incident category CRUD
 ├── models/
-│   └── UserModel.php         # attributes + getters/setters only
+│   ├── UserModel.php         # attributes + getters/setters only
+│   └── IncidentCategory.php # category entity
 ├── views/
 │   ├── assets/               # css, js (validation.js), img
 │   ├── partials/             # helpers (escaping, icons), alerts
@@ -77,6 +84,8 @@ SmartLiving/
 │   ├── login.php, register.php
 │   ├── user_space.php, profile.php
 │   ├── admin_space.php, admin_users.php, admin_user_form.php
+│   ├── admin_incident_categories.php, admin_incident_category_form.php
+│   └── incident_categories.php
 │   └── error_403.php
 ├── docs/class_diagram.png
 ├── smartliving.sql           # database + demo accounts
@@ -126,7 +135,18 @@ PIWEB – 2A | 2026–2027
    ```
 2. Start **Apache** and **MySQL** in XAMPP.
 3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. It creates the `smartliving` database, all the tables and two demo accounts.
-4. If your MySQL has a password, change it in `config/database.php`.
+4. Configure the local connection using environment variables:
+   - `SMARTLIVING_DB_NAME` selects the database (defaults to `smartliving`).
+   - `SMARTLIVING_DB_HOST`, `SMARTLIVING_DB_USER` and `SMARTLIVING_DB_PASSWORD`
+     optionally override the local MySQL connection settings.
+   - For this working copy's Apache requests, set
+     `SMARTLIVING_DB_NAME=smartliving_urban_dev` in a local `.htaccess` file or
+     the local Apache virtual host. Do not commit credentials.
+
+   For XAMPP Apache, a local `.htaccess` in the project folder can contain:
+   ```apache
+   SetEnv SMARTLIVING_DB_NAME smartliving_urban_dev
+   ```
 
 ### Usage
 Open `http://localhost/SmartLiving/`

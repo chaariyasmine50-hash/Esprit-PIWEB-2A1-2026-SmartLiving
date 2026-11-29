@@ -39,6 +39,9 @@
         max: function (v, n) {
             return v.trim().length <= parseInt(n, 10) || 'At most ' + n + ' characters.';
         },
+        active: function (v) {
+            return v === '0' || v === '1' || 'Choose a valid category status.';
+        },
         match: function (v, other, form) {
             var o = form.querySelector('[name="' + other + '"]');
             return !o || v === o.value || 'The two values do not match.';

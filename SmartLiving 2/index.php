@@ -34,9 +34,11 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 // ------------------------------------------------------------------
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/IncidentCategoryController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
+$incidentCategoryController = new IncidentCategoryController($authController);
 
 // Re-check the logged-in account on EVERY request (not only at login):
 // a deleted or blocked account is logged out at once, and a role changed
@@ -139,6 +141,14 @@ switch ($action) {
         require __DIR__ . '/views/user_space.php';
         break;
 
+    // ---------------- ACTIVE INCIDENT CATEGORIES (frontoffice) ----------------
+    case 'incident_categories':
+        AuthController::requireAuth();
+        $categories = $incidentCategoryController->findActive();
+        $flash = AuthController::takeFlash();
+        require __DIR__ . '/views/incident_categories.php';
+        break;
+
     // ---------------- MY PROFILE: read + update (frontoffice) ----------------
     case 'profile':
         AuthController::requireAuth();
@@ -222,6 +232,115 @@ switch ($action) {
         $flash = AuthController::takeFlash();
 
         require __DIR__ . '/views/admin_space.php';
+        break;
+
+    // ---------------- ADMIN: INCIDENT CATEGORIES ----------------
+    case 'admin_incident_categories':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $categories = $incidentCategoryController->findAll();
+        $flash = AuthController::takeFlash();
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/admin_incident_categories.php';
+        break;
+
+    case 'admin_category_create':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $errors = [];
+        $old = ['is_active' => '1'];
+        $editCategory = null;
+
+        if ($isPost) {
+            $errors = $incidentCategoryController->create($_POST);
+            if (!$errors) {
+                AuthController::flash('success', 'The category has been created.');
+                redirect('admin_incident_categories');
+            }
+            $old = $_POST;
+        }
+
+        $flash = null;
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/admin_incident_category_form.php';
+        break;
+
+    case 'admin_category_edit':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $rawId = $_GET['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $editCategory = $incidentCategoryController->findById($id === false ? 0 : (int) $id);
+        if (!$editCategory) {
+            AuthController::flash('error', 'Category not found.');
+            redirect('admin_incident_categories');
+        }
+
+        $errors = [];
+        $old = [
+            'name' => $editCategory->getName(),
+            'description' => $editCategory->getDescription() ?? '',
+            'is_active' => $editCategory->getIsActive() ? '1' : '0',
+        ];
+
+        if ($isPost) {
+            $errors = $incidentCategoryController->update($editCategory->getId(), $_POST);
+            if (!$errors) {
+                AuthController::flash('success', 'The category has been updated.');
+                redirect('admin_incident_categories');
+            }
+            $old = $_POST;
+        }
+
+        $flash = null;
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/admin_incident_category_form.php';
+        break;
+
+    case 'admin_category_toggle':
+        AuthController::requireRole('admin');
+        if (!$isPost) {
+            redirect('admin_incident_categories');
+        }
+
+        $rawId = $_POST['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $category = $incidentCategoryController->findById($id === false ? 0 : (int) $id);
+        if (!$category) {
+            $errors = ['Category not found.'];
+        } else {
+            $errors = $incidentCategoryController->update($category->getId(), [
+                'csrf_token' => $_POST['csrf_token'] ?? null,
+                'name' => $category->getName(),
+                'description' => $category->getDescription() ?? '',
+                'is_active' => $_POST['is_active'] ?? null,
+            ]);
+        }
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'The category status has been updated.'
+        );
+        redirect('admin_incident_categories');
+        break;
+
+    case 'admin_category_delete':
+        AuthController::requireRole('admin');
+        if (!$isPost) {
+            AuthController::flash('error', 'Invalid request method.');
+            redirect('admin_incident_categories');
+        }
+
+        $rawId = $_POST['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $errors = $incidentCategoryController->delete(
+            $id === false ? 0 : (int) $id,
+            $_POST
+        );
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'The category has been deleted.'
+        );
+        redirect('admin_incident_categories');
         break;
 
     // ---------------- ADMIN: USERS LIST (read + search + filters) ----------------

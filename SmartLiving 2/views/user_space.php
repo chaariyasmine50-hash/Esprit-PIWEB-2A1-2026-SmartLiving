@@ -8,12 +8,12 @@ require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 
 $modules = [
-    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.'],
-    ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.'],
-    ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.'],
-    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Exchange your green points for local rewards and vouchers.'],
-    ['flag',     '#FDECEC', '#DC2626', 'Complaints',      'Not satisfied with a service? File a complaint and get an official answer.'],
-    ['heart',    '#FCE7F3', '#DB2777', 'Donations',       'Support green projects in your city: parks, trees, recycling points.'],
+    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.', 'index.php?action=incident_categories'],
+    ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.', ''],
+    ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.', ''],
+    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Exchange your green points for local rewards and vouchers.', ''],
+    ['flag',     '#FDECEC', '#DC2626', 'Complaints',      'Not satisfied with a service? File a complaint and get an official answer.', ''],
+    ['heart',    '#FCE7F3', '#DB2777', 'Donations',       'Support green projects in your city: parks, trees, recycling points.', ''],
 ];
 ?>
 <section class="page-head"><div class="container">
@@ -29,12 +29,16 @@ $modules = [
         <div>
             <div class="sec-head left"><span class="eyebrow">Services</span><h2>What do you want to do today?</h2></div>
             <div class="modules">
-                <?php foreach ($modules as [$ic, $bg, $fg, $name, $desc]): ?>
+                <?php foreach ($modules as [$ic, $bg, $fg, $name, $desc, $url]): ?>
                     <div class="module">
                         <div class="ic" style="background:<?= e($bg) ?>;color:<?= e($fg) ?>"><?= icon($ic, 26) ?></div>
                         <h3><?= e($name) ?></h3>
                         <p><?= e($desc) ?></p>
-                        <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
+                        <?php if ($url !== ''): ?>
+                            <a class="more" href="<?= e($url) ?>">Browse active categories</a>
+                        <?php else: ?>
+                            <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

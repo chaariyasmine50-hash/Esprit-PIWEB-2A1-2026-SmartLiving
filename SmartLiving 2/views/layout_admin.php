@@ -9,8 +9,8 @@ require_once __DIR__ . '/partials/helpers.php';
 
 $activePage = $activePage ?? '';
 $modules = [
-    ['alert', 'Incidents'], ['calendar', 'Green events'], ['chat', 'Forum'],
-    ['gift', 'Rewards'], ['flag', 'Complaints'], ['heart', 'Donations'],
+    ['calendar', 'Green events'], ['chat', 'Forum'], ['gift', 'Rewards'],
+    ['flag', 'Complaints'], ['heart', 'Donations'],
 ];
 ?>
 <!DOCTYPE html>
@@ -35,6 +35,7 @@ $modules = [
     <a href="index.php?action=admin_users" class="item <?= $activePage === 'users' ? 'on' : '' ?>"><?= icon('users') ?> Users</a>
 
     <p class="label">MODULES</p>
+    <a href="index.php?action=admin_incident_categories" class="item <?= $activePage === 'categories' ? 'on' : '' ?>"><?= icon('tag') ?> Incident categories</a>
     <?php foreach ($modules as [$ic, $label]): ?>
         <span class="item disabled" title="Module in progress"><?= icon($ic) ?> <?= e($label) ?><span class="count">soon</span></span>
     <?php endforeach; ?>
