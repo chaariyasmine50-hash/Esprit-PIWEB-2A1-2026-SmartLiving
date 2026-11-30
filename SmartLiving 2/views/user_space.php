@@ -8,7 +8,7 @@ require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 
 $modules = [
-    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.', 'index.php?action=incident_categories'],
+    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.', 'index.php?action=incidents'],
     ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.', ''],
     ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.', ''],
     ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Exchange your green points for local rewards and vouchers.', ''],
@@ -35,7 +35,7 @@ $modules = [
                         <h3><?= e($name) ?></h3>
                         <p><?= e($desc) ?></p>
                         <?php if ($url !== ''): ?>
-                            <a class="more" href="<?= e($url) ?>">Browse active categories</a>
+                            <a class="more" href="<?= e($url) ?>">Report or track incidents</a>
                         <?php else: ?>
                             <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
                         <?php endif; ?>

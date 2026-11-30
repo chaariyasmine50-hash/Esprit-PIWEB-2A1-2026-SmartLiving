@@ -42,6 +42,28 @@
         active: function (v) {
             return v === '0' || v === '1' || 'Choose a valid category status.';
         },
+        latitude: function (v, unused, form) {
+            if (v.trim() === '') { return true; }
+            var n = Number(v);
+            var longitude = form.querySelector('[name="longitude"]');
+            if (longitude && longitude.value.trim() === '') { return 'Enter both latitude and longitude.'; }
+            return Number.isFinite(n) && n >= -90 && n <= 90 || 'Latitude must be between -90 and 90.';
+        },
+        longitude: function (v, unused, form) {
+            if (v.trim() === '') { return true; }
+            var n = Number(v);
+            var latitude = form.querySelector('[name="latitude"]');
+            if (latitude && latitude.value.trim() === '') { return 'Enter both latitude and longitude.'; }
+            return Number.isFinite(n) && n >= -180 && n <= 180 || 'Longitude must be between -180 and 180.';
+        },
+        image: function (v, unused, form) {
+            var input = form.querySelector('[name="photo"]');
+            if (!input || !input.files || input.files.length === 0) { return true; }
+            var file = input.files[0];
+            var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            return (allowed.indexOf(file.type) !== -1 && file.size <= 3 * 1024 * 1024)
+                || 'Choose a JPG, PNG, or WEBP image up to 3 MB.';
+        },
         match: function (v, other, form) {
             var o = form.querySelector('[name="' + other + '"]');
             return !o || v === o.value || 'The two values do not match.';

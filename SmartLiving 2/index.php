@@ -35,10 +35,12 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/IncidentCategoryController.php';
+require_once __DIR__ . '/controllers/IncidentController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
 $incidentCategoryController = new IncidentCategoryController($authController);
+$incidentController = new IncidentController($authController);
 
 // Re-check the logged-in account on EVERY request (not only at login):
 // a deleted or blocked account is logged out at once, and a role changed
@@ -149,6 +151,143 @@ switch ($action) {
         require __DIR__ . '/views/incident_categories.php';
         break;
 
+    // ---------------- URBAN REPORTING (frontoffice) ----------------
+    case 'incidents':
+        AuthController::requireAuth();
+        $incidents = $incidentController->findAllForUser((int) $_SESSION['user_id']);
+        $csrfToken = $authController->getCsrfToken();
+        $flash = AuthController::takeFlash();
+        require __DIR__ . '/views/incidents.php';
+        break;
+
+    case 'incident_create':
+        AuthController::requireRole('user');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $categories = $incidentCategoryController->findActive();
+        $errors = [];
+        $old = [];
+
+        if ($isPost) {
+            $errors = $incidentController->create($_POST, $_FILES['photo'] ?? [], (int) $_SESSION['user_id']);
+            if (!$errors) {
+                AuthController::flash('success', 'Your incident has been submitted.');
+                redirect('incidents');
+            }
+            $old = $_POST;
+        }
+
+        $editIncident = null;
+        $flash = null;
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/incident_form.php';
+        break;
+
+    case 'incident_edit':
+        AuthController::requireRole('user');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $rawId = $_GET['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $record = $incidentController->findById(
+            $id === false ? 0 : (int) $id,
+            (int) $_SESSION['user_id']
+        );
+        if (!$record || $record['incident']->getStatus() !== 'SUBMITTED') {
+            AuthController::flash('error', 'Only your submitted incidents can be edited.');
+            redirect('incidents');
+        }
+
+        $editIncident = $record['incident'];
+        $categories = $incidentCategoryController->findActive();
+        $errors = [];
+        $old = [];
+        if ($isPost) {
+            $errors = $incidentController->updateOwn(
+                $editIncident->getId(),
+                $_POST,
+                $_FILES['photo'] ?? [],
+                (int) $_SESSION['user_id']
+            );
+            if (!$errors) {
+                AuthController::flash('success', 'Your incident has been updated.');
+                redirect('incident_show', '&id=' . $editIncident->getId());
+            }
+            $old = $_POST;
+        }
+
+        $flash = null;
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/incident_form.php';
+        break;
+
+    case 'incident_show':
+        AuthController::requireAuth();
+        $rawId = $_GET['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $isAdmin = AuthController::hasRole('admin');
+        $record = $incidentController->findById(
+            $id === false ? 0 : (int) $id,
+            $isAdmin ? null : (int) $_SESSION['user_id'],
+            $isAdmin
+        );
+        if (!$record) {
+            http_response_code(404);
+            $title = 'Incident not found';
+            $content = '<section class="block"><div class="container narrow"><h1>Incident not found</h1><p class="muted">This incident is unavailable.</p></div></section>';
+            require __DIR__ . '/views/layout.php';
+            break;
+        }
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $incident = $record['incident'];
+        $canEdit = !$isAdmin && $incident->getUserId() === (int) $_SESSION['user_id']
+            && $incident->getStatus() === 'SUBMITTED';
+        $csrfToken = $authController->getCsrfToken();
+        $flash = AuthController::takeFlash();
+        $errors = [];
+        require __DIR__ . '/views/incident_detail.php';
+        break;
+
+    case 'incident_delete':
+        AuthController::requireRole('user');
+        if (!$isPost) {
+            AuthController::flash('error', 'Invalid request method.');
+            redirect('incidents');
+        }
+        $rawId = $_POST['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $errors = $incidentController->deleteOwn(
+            $id === false ? 0 : (int) $id,
+            $_POST,
+            (int) $_SESSION['user_id']
+        );
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'Your incident has been deleted.'
+        );
+        redirect('incidents');
+        break;
+
+    case 'incident_photo':
+        AuthController::requireAuth();
+        $rawId = $_GET['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $isAdmin = AuthController::hasRole('admin');
+        $photo = $incidentController->getAuthorizedPhoto(
+            $id === false ? 0 : (int) $id,
+            $isAdmin ? null : (int) $_SESSION['user_id'],
+            $isAdmin
+        );
+        if ($photo === null) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: ' . $photo['mime']);
+        header('Content-Length: ' . $photo['size']);
+        header('Content-Disposition: inline; filename="incident-photo"');
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        readfile($photo['path']);
+        exit;
+
     // ---------------- MY PROFILE: read + update (frontoffice) ----------------
     case 'profile':
         AuthController::requireAuth();
@@ -242,6 +381,42 @@ switch ($action) {
         $flash = AuthController::takeFlash();
         $csrfToken = $authController->getCsrfToken();
         require __DIR__ . '/views/admin_incident_categories.php';
+        break;
+
+    // ---------------- ADMIN: INCIDENT MANAGEMENT ----------------
+    case 'admin_incidents':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $filters = [
+            'q' => is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '',
+            'status' => is_string($_GET['status'] ?? null) ? $_GET['status'] : '',
+            'category_id' => is_string($_GET['category_id'] ?? null) ? $_GET['category_id'] : '',
+        ];
+        if ($filters['status'] !== '' && !in_array($filters['status'], IncidentController::STATUSES, true)) {
+            $filters['status'] = '';
+        }
+        $incidents = $incidentController->findAllAdmin($filters);
+        $categories = $incidentCategoryController->findAll();
+        $stats = $incidentController->getStatusStats();
+        $csrfToken = $authController->getCsrfToken();
+        $flash = AuthController::takeFlash();
+        require __DIR__ . '/views/admin_incidents.php';
+        break;
+
+    case 'admin_incident_update':
+        AuthController::requireRole('admin');
+        if (!$isPost) {
+            AuthController::flash('error', 'Invalid request method.');
+            redirect('admin_incidents');
+        }
+        $rawId = $_POST['id'] ?? null;
+        $id = is_string($rawId) ? filter_var($rawId, FILTER_VALIDATE_INT) : false;
+        $errors = $incidentController->updateByAdmin($id === false ? 0 : (int) $id, $_POST);
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'The incident has been updated.'
+        );
+        redirect('admin_incidents');
         break;
 
     case 'admin_category_create':

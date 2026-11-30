@@ -107,3 +107,18 @@ td.empty{text-align:center;color:var(--muted);padding:30px}
 .acts{align-items:center}
 .row2>.field{min-width:0}
 .field input,.field select{width:100%;min-width:0}
+.incident-kpis{grid-template-columns:repeat(4,1fr)}
+.incident-kpis .i{background:#E6F2EF;color:var(--teal)}
+.incident-admin-panel{min-width:0}
+.incident-filters{align-items:center}
+.incident-filters input{min-width:190px}
+.incident-table-wrap{overflow-x:auto}
+.incident-table-wrap table{min-width:1100px}
+.incident-table-wrap td small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.incident-table-wrap .table-sub{overflow-wrap:anywhere}
+.incident-report-link{display:block;min-width:150px}
+.incident-report-link small{color:var(--muted)}
+.incident-manage{display:flex;align-items:center;gap:6px;min-width:310px}
+.incident-manage form{display:flex;align-items:center;gap:5px}
+.incident-manage select{font:inherit;font-size:12px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:112px}
+@media(max-width:1100px){.incident-kpis{grid-template-columns:1fr 1fr}}

@@ -35,6 +35,7 @@ $modules = [
     <a href="index.php?action=admin_users" class="item <?= $activePage === 'users' ? 'on' : '' ?>"><?= icon('users') ?> Users</a>
 
     <p class="label">MODULES</p>
+    <a href="index.php?action=admin_incidents" class="item <?= $activePage === 'incidents' ? 'on' : '' ?>"><?= icon('alert') ?> Incident Management</a>
     <a href="index.php?action=admin_incident_categories" class="item <?= $activePage === 'categories' ? 'on' : '' ?>"><?= icon('tag') ?> Incident categories</a>
     <?php foreach ($modules as [$ic, $label]): ?>
         <span class="item disabled" title="Module in progress"><?= icon($ic) ?> <?= e($label) ?><span class="count">soon</span></span>
