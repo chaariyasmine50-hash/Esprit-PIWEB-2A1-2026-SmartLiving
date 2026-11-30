@@ -166,13 +166,27 @@ switch ($action) {
         $categories = $incidentCategoryController->findActive();
         $errors = [];
         $old = [];
+        $duplicateWarning = false;
+        $duplicatePhotoWasSelected = false;
 
         if ($isPost) {
-            $errors = $incidentController->create($_POST, $_FILES['photo'] ?? [], (int) $_SESSION['user_id']);
-            if (!$errors) {
+            $photo = $_FILES['photo'] ?? [];
+            $confirmedDuplicate = is_string($_POST['confirm_duplicate'] ?? null)
+                && $_POST['confirm_duplicate'] === '1';
+            $result = $incidentController->create(
+                $_POST,
+                $photo,
+                (int) $_SESSION['user_id'],
+                $confirmedDuplicate
+            );
+            $errors = $result['errors'];
+            $duplicateWarning = $result['potentialDuplicate'];
+            if (!$errors && !$duplicateWarning) {
                 AuthController::flash('success', 'Your incident has been submitted.');
                 redirect('incidents');
             }
+            $duplicatePhotoWasSelected = $duplicateWarning
+                && (($photo['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK);
             $old = $_POST;
         }
 

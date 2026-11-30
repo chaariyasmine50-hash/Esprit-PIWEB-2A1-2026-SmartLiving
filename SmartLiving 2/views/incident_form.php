@@ -22,6 +22,15 @@ $actionUrl = $isEdit
 
 <section class="block"><div class="container incident-form-wrap">
     <?php $alertErrors = $errors ?? []; require __DIR__ . '/partials/alerts.php'; ?>
+    <?php if (!empty($duplicateWarning)): ?>
+        <div class="hint duplicate-warning" role="alert">
+            <strong>A similar open report may already exist.</strong>
+            <p>Your report has not been sent. Review the details you entered. If this is a different problem, confirm below to submit it anyway. No details about other citizens' reports are shown.</p>
+            <?php if (!empty($duplicatePhotoWasSelected)): ?>
+                <p>Please select your optional photo again; uploaded files are not retained during this review.</p>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
     <div class="card">
         <h3>Incident details</h3>
         <p class="sub">Your report is submitted for review. You cannot set its status or priority.</p>
@@ -87,9 +96,15 @@ $actionUrl = $isEdit
                 <div class="hint">There are no active categories available. Please contact an administrator before submitting.</div>
             <?php endif; ?>
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary" <?= !$categories ? 'disabled' : '' ?>>
-                    <?= icon('check', 18) ?> <?= $isEdit ? 'Save changes' : 'Submit incident' ?>
-                </button>
+                <?php if (empty($duplicateWarning)): ?>
+                    <button type="submit" class="btn btn-primary" <?= !$categories ? 'disabled' : '' ?>>
+                        <?= icon('check', 18) ?> <?= $isEdit ? 'Save changes' : 'Submit incident' ?>
+                    </button>
+                <?php elseif (!$isEdit): ?>
+                    <button type="submit" name="confirm_duplicate" value="1" class="btn btn-primary" <?= !$categories ? 'disabled' : '' ?>>
+                        <?= icon('check', 18) ?> Submit anyway
+                    </button>
+                <?php endif; ?>
                 <a href="<?= $isEdit ? 'index.php?action=incident_show&amp;id=' . $editIncident->getId() : 'index.php?action=incidents' ?>"
                    class="btn btn-light">Cancel</a>
             </div>

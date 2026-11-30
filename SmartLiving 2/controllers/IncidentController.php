@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Incident.php';
+require_once __DIR__ . '/../services/IncidentPriorityRecommender.php';
+require_once __DIR__ . '/../services/IncidentDuplicateDetector.php';
 require_once __DIR__ . '/AuthController.php';
 
 class IncidentController
@@ -12,11 +14,15 @@ class IncidentController
 
     private PDO $db;
     private AuthController $auth;
+    private IncidentPriorityRecommender $priorityRecommender;
+    private IncidentDuplicateDetector $duplicateDetector;
 
     public function __construct(AuthController $auth)
     {
         $this->db = Database::getConnexion();
         $this->auth = $auth;
+        $this->priorityRecommender = new IncidentPriorityRecommender();
+        $this->duplicateDetector = new IncidentDuplicateDetector($this->db);
     }
 
     /**
@@ -44,7 +50,7 @@ class IncidentController
 
     /**
      * @param array{q?: string, status?: string, category_id?: string} $filters
-     * @return array<int, array{incident: Incident, categoryName: ?string, citizenName: string, username: string}>
+     * @return array<int, array{incident: Incident, categoryName: ?string, citizenName: string, username: string, suggestedPriority: string, priorityReason: string, potentialDuplicate: bool}>
      */
     public function findAllAdmin(array $filters = []): array
     {
@@ -91,7 +97,22 @@ class IncidentController
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            return $this->mapRows($stmt->fetchAll());
+            $records = $this->mapRows($stmt->fetchAll());
+            $duplicateIds = $this->duplicateDetector->findPotentialDuplicateIdsForRecords($records);
+            foreach ($records as &$record) {
+                $incident = $record['incident'];
+                $suggestion = $this->priorityRecommender->recommend(
+                    $record['categoryName'],
+                    $incident->getTitle(),
+                    $incident->getDescription() ?? ''
+                );
+                $record['suggestedPriority'] = $suggestion['priority'];
+                $record['priorityReason'] = $suggestion['reason'];
+                $record['potentialDuplicate'] = isset($duplicateIds[$incident->getId()]);
+            }
+            unset($record);
+
+            return $records;
         } catch (PDOException) {
             error_log('Incident administrator-list query failed.');
             throw new RuntimeException('Unable to load incidents.');
@@ -172,28 +193,28 @@ class IncidentController
     }
 
     /**
-     * Returns an empty array on success, otherwise safe user-facing validation errors.
+     * @return array{errors: array<int, string>, potentialDuplicate: bool}
      */
-    public function create(array $data, array $file, int $userId): array
+    public function create(array $data, array $file, int $userId, bool $confirmDuplicate = false): array
     {
         $errors = $this->authorizeMutation($data, 'user');
         if ($errors) {
-            return $errors;
+            return $this->createResult($errors);
         }
         if ($userId < 1) {
-            return ['Your account could not be verified. Please sign in again.'];
+            return $this->createResult(['Your account could not be verified. Please sign in again.']);
         }
         try {
             if (!$this->userExists($userId)) {
-                return ['Your account could not be verified. Please sign in again.'];
+                return $this->createResult(['Your account could not be verified. Please sign in again.']);
             }
         } catch (RuntimeException) {
-            return ['Unable to verify your account. Please try again.'];
+            return $this->createResult(['Unable to verify your account. Please try again.']);
         }
 
         [$errors, $incidentData] = $this->normalizeCitizenInput($data);
         if ($errors) {
-            return $errors;
+            return $this->createResult($errors);
         }
 
         $storedPhoto = null;
@@ -201,13 +222,18 @@ class IncidentController
             $this->db->beginTransaction();
             if (!$this->activeCategoryExists($incidentData['category_id'])) {
                 $this->db->rollBack();
-                return ['Choose an active incident category.'];
+                return $this->createResult(['Choose an active incident category.']);
+            }
+
+            if ($this->duplicateDetector->isPotentialDuplicate($incidentData) && !$confirmDuplicate) {
+                $this->db->rollBack();
+                return $this->createResult([], true);
             }
 
             [$uploadErrors, $storedPhoto] = $this->storeUploadedPhoto($file);
             if ($uploadErrors) {
                 $this->db->rollBack();
-                return $uploadErrors;
+                return $this->createResult($uploadErrors);
             }
 
             $stmt = $this->db->prepare(
@@ -232,14 +258,22 @@ class IncidentController
             $this->rollbackIfNeeded();
             $this->removeStoredPhoto($storedPhoto);
             error_log('Incident create database operation failed.');
-            return ['Unable to submit the incident. Please try again.'];
+            return $this->createResult(['Unable to submit the incident. Please try again.']);
         } catch (RuntimeException) {
             $this->rollbackIfNeeded();
             $this->removeStoredPhoto($storedPhoto);
-            return ['Unable to store the incident photo. Please try again.'];
+            return $this->createResult(['Unable to store the incident photo. Please try again.']);
         }
 
-        return [];
+        return $this->createResult();
+    }
+
+    /**
+     * @return array{errors: array<int, string>, potentialDuplicate: bool}
+     */
+    private function createResult(array $errors = [], bool $potentialDuplicate = false): array
+    {
+        return ['errors' => $errors, 'potentialDuplicate' => $potentialDuplicate];
     }
 
     /**

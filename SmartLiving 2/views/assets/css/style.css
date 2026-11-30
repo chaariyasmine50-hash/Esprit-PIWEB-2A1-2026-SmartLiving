@@ -245,6 +245,8 @@ main{display:block}
 .incident-photo{margin:24px 0}
 .incident-photo img{width:min(100%,560px);max-height:420px;object-fit:contain;background:#F1F5F4;border-radius:14px;margin-top:12px}
 .incident-detail .form-actions{flex-wrap:wrap}
+.duplicate-warning{margin-bottom:18px;border-left:4px solid #D97706;background:#FFF7E6}
+.duplicate-warning p{margin:8px 0 0}
 @media(max-width:760px){.incident-card{flex-wrap:wrap}.incident-actions{width:100%;margin-left:68px}.incident-detail-layout{grid-template-columns:1fr}.incident-detail-layout>.card:first-child{grid-row:auto}.incident-heading{align-items:flex-start;flex-direction:column}.incident-facts{grid-template-columns:1fr}}
 .center{text-align:center}
 .err-code{font-family:'Poppins',system-ui,sans-serif;font-size:96px;font-weight:700;color:var(--teal);line-height:1}

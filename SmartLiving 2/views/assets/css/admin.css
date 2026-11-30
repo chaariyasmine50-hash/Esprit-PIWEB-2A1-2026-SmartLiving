@@ -121,4 +121,6 @@ td.empty{text-align:center;color:var(--muted);padding:30px}
 .incident-manage{display:flex;align-items:center;gap:6px;min-width:310px}
 .incident-manage form{display:flex;align-items:center;gap:5px}
 .incident-manage select{font:inherit;font-size:12px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:112px}
+.incident-priority-review{display:flex;flex-direction:column;gap:4px;min-width:145px}
+.incident-priority-review small{display:block;color:var(--muted);max-width:240px;white-space:normal;line-height:1.4}
 @media(max-width:1100px){.incident-kpis{grid-template-columns:1fr 1fr}}

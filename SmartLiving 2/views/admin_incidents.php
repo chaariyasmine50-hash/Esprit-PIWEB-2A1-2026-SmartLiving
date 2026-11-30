@@ -56,7 +56,7 @@ ob_start();
     <div class="incident-table-wrap">
         <table>
             <thead>
-                <tr><th>Report</th><th>Citizen</th><th>Category</th><th>Location</th><th>Status</th><th>Priority</th><th>Created</th><th>Manage</th></tr>
+                <tr><th>Report</th><th>Citizen</th><th>Category</th><th>Location</th><th>Status</th><th>Priority</th><th>Duplicate check</th><th>Created</th><th>Manage</th></tr>
             </thead>
             <tbody>
             <?php foreach ($incidents as $record):
@@ -85,7 +85,20 @@ ob_start();
                     <td><?= e($record['categoryName'] ?? 'Uncategorized') ?></td>
                     <td><?= e($incident->getLocation() ?? '—') ?></td>
                     <td><span class="tag <?= e($statusClass) ?>"><?= e(str_replace('_', ' ', $incident->getStatus())) ?></span></td>
-                    <td><?= e($incident->getPriority() ?? '—') ?></td>
+                    <td>
+                        <div class="incident-priority-review">
+                            <span>Final: <?= e($incident->getPriority() ?? 'Unassigned') ?></span>
+                            <small><b>Suggested:</b> <?= e($record['suggestedPriority']) ?></small>
+                            <small><?= e($record['priorityReason']) ?></small>
+                        </div>
+                    </td>
+                    <td>
+                        <?php if ($record['potentialDuplicate']): ?>
+                            <span class="tag t-orange" title="Similar category, location and wording found within 30 days">Possible duplicate</span>
+                        <?php else: ?>
+                            <span class="muted">—</span>
+                        <?php endif; ?>
+                    </td>
                     <td><?= e($incident->getCreatedAt()) ?></td>
                     <td>
                         <div class="incident-manage">
@@ -114,7 +127,7 @@ ob_start();
                 </tr>
             <?php endforeach; ?>
             <?php if (!$incidents): ?>
-                <tr><td class="empty" colspan="8">No incidents match the selected filters.</td></tr>
+                <tr><td class="empty" colspan="9">No incidents match the selected filters.</td></tr>
             <?php endif; ?>
             </tbody>
         </table>
