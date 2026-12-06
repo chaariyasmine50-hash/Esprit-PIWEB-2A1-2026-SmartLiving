@@ -1,10 +1,5 @@
 <?php
-/**
- * views/profile.php
- * The citizen reads and updates his own account (frontoffice).
- * Expects: $user (UserModel), $errors, $passwordErrors, $deleteErrors (arrays),
- *          $old (array), $flash (?array), $csrfToken (string)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 $old = $old ?? [];
@@ -20,7 +15,7 @@ $val = fn(string $k, string $default) => $old[$k] ?? $default;
     <?php $alertErrors = []; require __DIR__ . '/partials/alerts.php'; ?>
 
     <div class="layout-2">
-        <!-- ===== UPDATE PROFILE ===== -->
+       
         <div class="card">
             <h3>Personal information</h3>
             <p class="sub">This information is visible to the municipality.</p>
@@ -59,7 +54,7 @@ $val = fn(string $k, string $default) => $old[$k] ?? $default;
         </div>
 
         <div>
-            <!-- ===== CHANGE PASSWORD ===== -->
+           
             <div class="card" id="password">
                 <h3>Change password</h3>
                 <p class="sub">Your password is stored encrypted (bcrypt).</p>
@@ -86,7 +81,7 @@ $val = fn(string $k, string $default) => $old[$k] ?? $default;
                 </form>
             </div>
 
-            <!-- ===== DELETE ACCOUNT ===== -->
+            
             <div class="card danger" id="delete">
                 <h3>Delete my account</h3>
                 <p class="sub">This action is permanent. All your data will be deleted.</p>

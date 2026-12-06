@@ -1,38 +1,27 @@
 <?php
-/**
- * models/UserModel.php
- * Represents ONE user. Only private attributes + getters/setters.
- * No SQL query and no business logic here (that is the Controller's job).
- */
+
 
 class UserModel
 {
-    // ------------------------------------------------------------
-    // ATTRIBUTES
-    // ------------------------------------------------------------
-
+   
     private int $id = 0;
     private string $username = '';
     private string $firstName = '';
     private string $lastName = '';
     private string $email = '';
     private string $password = '';
-    private string $role = 'user';      // 'user' (citizen) or 'admin'
-    private string $status = 'active';  // 'active' or 'blocked'
-    private int $points = 0;            // green points (Green Rewards module)
+    private string $role = 'user';      
+    private string $status = 'active';  
+    private int $points = 0;            
     private string $createdAt = '';
 
-    // ------------------------------------------------------------
-    // CONSTRUCTOR
-    // ------------------------------------------------------------
+
 
     public function __construct()
     {
     }
 
-    // ------------------------------------------------------------
-    // GETTERS
-    // ------------------------------------------------------------
+   
 
     public function getId(): int
     {
@@ -96,10 +85,7 @@ class UserModel
         return $this->createdAt;
     }
 
-    // ------------------------------------------------------------
-    // SETTERS
-    // ------------------------------------------------------------
-
+   
     public function setId(int $id): void
     {
         $this->id = $id;
@@ -150,9 +136,7 @@ class UserModel
         $this->createdAt = $createdAt;
     }
 
-    // ------------------------------------------------------------
-    // CONVERT ARRAY (SQL row) TO OBJECT
-    // ------------------------------------------------------------
+   
 
     public static function fromArray(array $row): self
     {

@@ -1,88 +1,171 @@
 <?php
-/**
- * views/admin_users.php
- * Backoffice: list, search and filter users + actions (edit, block/unblock, delete).
- * Expects: $user (UserModel), $users (UserModel[]), $q, $role, $status (string),
- *          $flash (?array), $csrfToken (string)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
+
 $me = (int) ($_SESSION['user_id'] ?? 0);
+$hasFilters = $q !== '' || $role !== '' || $status !== '';
+$roleLabels = ['user' => 'Citizen', 'admin' => 'Administrator'];
 ?>
-<div class="ph">
-    <div><p class="crumb">Admin / Users</p><h1>Users</h1><p>Create, read, update and delete accounts. Manage roles and access.</p></div>
+<section class="ph">
+    <div>
+        <p class="crumb">Smart city administration</p>
+        <h1>User management</h1>
+        <p>Monitor accounts, manage access, and keep your community organized.</p>
+    </div>
     <a href="index.php?action=admin_user_create" class="btn btn-primary"><?= icon('plus', 18) ?> Add user</a>
-</div>
+</section>
 
 <?php $alertErrors = []; require __DIR__ . '/partials/alerts.php'; ?>
 
-<div class="panel">
+
+<section class="kpis" aria-label="User account summary">
+    <article class="kpi"><div class="i" style="background:#E6F2EF;color:#0F766E"><?= icon('users', 26) ?></div><div><b><?= $userCounts['total'] ?></b><span>Total users</span></div></article>
+    <article class="kpi"><div class="i" style="background:#FDECEC;color:#DC2626"><?= icon('shield', 26) ?></div><div><b><?= $userCounts['administrators'] ?></b><span>Administrators</span></div></article>
+    <article class="kpi"><div class="i" style="background:#E8EFFD;color:#2563EB"><?= icon('user', 26) ?></div><div><b><?= $userCounts['citizens'] ?></b><span>Citizens</span></div></article>
+    <article class="kpi"><div class="i" style="background:#FFF1E6;color:#C2410C"><?= icon('ban', 26) ?></div><div><b><?= $userCounts['suspended'] ?></b><span>Suspended accounts</span></div></article>
+</section>
+
+<section class="panel">
     <div class="hd">
-        <div><h3>All accounts</h3><p class="sub" style="margin:0"><?= count($users) ?> result(s)</p></div>
-        <form class="filters" method="GET" action="index.php">
+        <div>
+            <h3>All users</h3>
+            <p class="sub" style="margin:0">Search accounts and update their access level.</p>
+        </div>
+
+       
+        <form class="filters" method="GET" action="index.php" role="search">
             <input type="hidden" name="action" value="admin_users">
-            <select name="role">
+            <label class="sr-only" for="user-search">Search by name, username or email</label>
+            <input id="user-search" name="q" type="search" maxlength="100" placeholder="Search name or email" value="<?= e($q) ?>">
+
+            <label class="sr-only" for="role-filter">Filter users by role</label>
+            <select id="role-filter" name="role">
                 <option value="">All roles</option>
-                <option value="user" <?= $role === 'user' ? 'selected' : '' ?>>User</option>
-                <option value="admin" <?= $role === 'admin' ? 'selected' : '' ?>>Admin</option>
+                <option value="admin" <?= $role === 'admin' ? 'selected' : '' ?>>Administrators</option>
+                <option value="user" <?= $role === 'user' ? 'selected' : '' ?>>Citizens</option>
             </select>
-            <select name="status">
+
+            <label class="sr-only" for="status-filter">Filter users by status</label>
+            <select id="status-filter" name="status">
                 <option value="">All statuses</option>
                 <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
-                <option value="blocked" <?= $status === 'blocked' ? 'selected' : '' ?>>Blocked</option>
+                <option value="suspended" <?= $status === 'suspended' ? 'selected' : '' ?>>Suspended</option>
             </select>
-            <input name="q" value="<?= e($q) ?>" placeholder="Search..." maxlength="100">
-            <button class="btn btn-light" type="submit"><?= icon('filter', 16) ?> Filter</button>
-            <?php if ($q !== '' || $role !== '' || $status !== ''): ?>
-                <a class="btn btn-light" href="index.php?action=admin_users">Reset</a>
+
+            <button class="btn btn-light" type="submit"><?= icon('filter', 16) ?> Apply</button>
+            <?php if ($hasFilters): ?>
+                <a class="btn btn-light" href="index.php?action=admin_users">Clear</a>
             <?php endif; ?>
         </form>
     </div>
 
-    <table>
-        <thead>
-            <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Points</th><th>Created at</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-        <?php foreach ($users as $u): /** @var UserModel $u */ ?>
+    <div class="table-wrap">
+        <table class="users-table">
+            <thead>
             <tr>
-                <td><div class="who"><div class="av"><?= e($u->getInitials()) ?></div><div><b><?= e($u->getFullName()) ?></b><br><small class="muted">@<?= e($u->getUsername()) ?></small></div></div></td>
-                <td><?= e($u->getEmail()) ?></td>
-                <td><span class="badge <?= $u->getRole() === 'admin' ? 'badge-admin' : 'badge-user' ?>"><?= e($u->getRole()) ?></span></td>
-                <td><span class="tag <?= $u->getStatus() === 'active' ? 't-green' : 't-red' ?>"><?= e($u->getStatus()) ?></span></td>
-                <td><?= $u->getPoints() ?></td>
-                <td><?= e(date('d M Y', strtotime($u->getCreatedAt()) ?: time())) ?></td>
-                <td>
-                    <div class="acts">
-                        <a href="index.php?action=admin_user_edit&amp;id=<?= $u->getId() ?>" class="icon-btn e" title="Edit"><?= icon('edit', 16) ?></a>
-                        <?php if ($u->getId() !== $me): ?>
-                            <form method="POST" action="index.php?action=admin_user_toggle" class="inline"
-                                  data-confirm="<?= $u->getStatus() === 'active' ? 'Block' : 'Unblock' ?> this account?">
-                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                <input type="hidden" name="id" value="<?= $u->getId() ?>">
-                                <button type="submit" class="icon-btn" title="<?= $u->getStatus() === 'active' ? 'Block' : 'Unblock' ?>"><?= icon($u->getStatus() === 'active' ? 'lock' : 'unlock', 16) ?></button>
-                            </form>
-                            <form method="POST" action="index.php?action=admin_user_delete" class="inline"
-                                  data-confirm="Delete this user permanently?">
-                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                <input type="hidden" name="id" value="<?= $u->getId() ?>">
-                                <button type="submit" class="icon-btn d" title="Delete"><?= icon('trash', 16) ?></button>
-                            </form>
-                        <?php else: ?>
-                            <span class="tag t-teal">You</span>
-                        <?php endif; ?>
-                    </div>
-                </td>
+                <th scope="col">ID</th>
+                <th scope="col">User</th>
+                <th scope="col">Email address</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Registration date</th>
+                <th scope="col">Actions</th>
             </tr>
-        <?php endforeach; ?>
-        <?php if (empty($users)): ?>
-            <tr><td colspan="7" class="empty">No user matches your search.</td></tr>
-        <?php endif; ?>
-        </tbody>
-    </table>
-</div>
+            </thead>
+            <tbody>
+            <?php if (empty($users)): ?>
+                <tr>
+                    <td class="empty" colspan="7">
+                        <strong><?= $hasFilters ? 'No matching users' : 'No users yet' ?></strong><br>
+                        <span><?= $hasFilters ? 'Try another search or clear the selected filters.' : 'Create the first account to get your community started.' ?></span>
+                    </td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($users as $u): /** @var UserModel $u */ ?>
+                    <?php
+                    $isMe       = $u->getId() === $me;
+                    $isActive   = $u->getStatus() === 'active';
+                    $lastAdmin  = $u->getRole() === 'admin' && $userCounts['administrators'] <= 1;
+                    ?>
+                    <tr class="<?= $isActive ? '' : 'row-suspended' ?>">
+                        <td class="user-id">#<?= $u->getId() ?></td>
+                        <td>
+                            <div class="who">
+                                <div class="av"><?= e($u->getInitials()) ?></div>
+                                <div><b><?= e($u->getFullName()) ?></b><br><small class="muted">@<?= e($u->getUsername()) ?></small></div>
+                            </div>
+                        </td>
+                        <td><?= e($u->getEmail()) ?></td>
+
+                      
+                        <td>
+                            <?php if ($isMe): ?>
+                                <span class="badge badge-admin"><?= e($roleLabels[$u->getRole()] ?? $u->getRole()) ?></span>
+                                <span class="tag t-teal">You</span>
+                            <?php else: ?>
+                                <form class="role-form" method="POST" action="index.php?action=admin_user_role">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                    <input type="hidden" name="id" value="<?= $u->getId() ?>">
+                                    <label class="sr-only" for="role-<?= $u->getId() ?>">Role for <?= e($u->getFullName()) ?></label>
+                                    <select id="role-<?= $u->getId() ?>" name="role" <?= $lastAdmin ? 'disabled title="The last administrator must keep the admin role"' : '' ?>>
+                                        <option value="user" <?= $u->getRole() === 'user' ? 'selected' : '' ?>>Citizen</option>
+                                        <option value="admin" <?= $u->getRole() === 'admin' ? 'selected' : '' ?>>Administrator</option>
+                                    </select>
+                                    <?php if (!$lastAdmin): ?>
+                                        <button class="role-save" type="submit">Save</button>
+                                    <?php endif; ?>
+                                </form>
+                            <?php endif; ?>
+                        </td>
+
+                        <!-- ===== Account status ===== -->
+                        <td>
+                            <span class="status-badge status-<?= e($u->getStatus()) ?>"><?= e(ucfirst($u->getStatus())) ?></span>
+                        </td>
+
+                        <td class="nowrap"><?= e(date('M j, Y', strtotime($u->getCreatedAt()) ?: time())) ?></td>
+
+                     
+                        <td>
+                            <div class="acts">
+                                <a href="index.php?action=admin_user_edit&amp;id=<?= $u->getId() ?>" class="icon-btn e" title="Edit"><?= icon('edit', 16) ?></a>
+
+                                <?php if (!$isMe): ?>
+                                    <form method="POST" action="index.php?action=admin_user_status" class="inline"
+                                          <?= $isActive ? 'data-confirm="Suspend ' . e($u->getFullName()) . '? They will lose access."' : '' ?>>
+                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                        <input type="hidden" name="id" value="<?= $u->getId() ?>">
+                                        <input type="hidden" name="status" value="<?= $isActive ? 'suspended' : 'active' ?>">
+                                        <button type="submit" class="text-btn <?= $isActive ? 'danger' : 'ok' ?>">
+                                            <?= $isActive ? 'Suspend' : 'Reactivate' ?>
+                                        </button>
+                                    </form>
+
+                                    <?php if ($lastAdmin): ?>
+                                        <span class="icon-btn disabled" title="The last administrator account cannot be deleted"><?= icon('trash', 16) ?></span>
+                                    <?php else: ?>
+                                        <form method="POST" action="index.php?action=admin_user_delete" class="inline"
+                                              data-confirm="Delete <?= e($u->getFullName()) ?>'s account? This cannot be undone.">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <input type="hidden" name="id" value="<?= $u->getId() ?>">
+                                            <button type="submit" class="icon-btn d" title="Delete"><?= icon('trash', 16) ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="table-summary">Showing <?= count($users) ?> of <?= $userCounts['total'] ?> total users</p>
+</section>
 <?php
 $content = ob_get_clean();
-$title = 'Users';
+$title = 'User management';
 $activePage = 'users';
 require __DIR__ . '/layout_admin.php';

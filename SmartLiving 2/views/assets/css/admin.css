@@ -107,3 +107,42 @@ td.empty{text-align:center;color:var(--muted);padding:30px}
 .acts{align-items:center}
 .row2>.field{min-width:0}
 .field input,.field select{width:100%;min-width:0}
+
+/* ===== User management: roles & account status ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.table-wrap{overflow-x:auto}
+.users-table td{vertical-align:middle}
+.user-id{color:var(--muted);font-weight:600}
+.nowrap{white-space:nowrap}
+.role-form{display:flex;gap:6px;align-items:center}
+.role-form select{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#334155}
+.role-form select:disabled{background:#F1F5F4;color:var(--muted)}
+.role-save{font-family:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;border:0;background:var(--teal);color:#fff;cursor:pointer}
+.role-save:hover{background:var(--teal-d)}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.status-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status-active{background:#E7F6EC;color:#15803D}
+.status-suspended{background:#FFF1E6;color:#C2410C}
+tr.row-suspended td{background:#FFFBF7}
+.text-btn{font-family:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer}
+.text-btn.danger{color:#C2410C}.text-btn.danger:hover{border-color:#C2410C}
+.text-btn.ok{color:#15803D}.text-btn.ok:hover{border-color:#15803D}
+.icon-btn.disabled{opacity:.35;cursor:not-allowed}
+.table-summary{margin-top:14px;color:var(--muted);font-size:13px}
+.kpi article{display:flex}
+
+/* ===== Green Rewards (back office) ===== */
+.kpis-3{grid-template-columns:repeat(3,1fr)}
+.level-chip{display:inline-flex;align-items:center;justify-content:center;width:40px;height:32px;border-radius:9px;color:#fff;font-weight:700;font-size:13px}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.1)}
+.reward-av{background:#FFF7E6 !important;color:#B45309 !important}
+.panel table a{color:var(--teal);font-weight:600}
+.field input[type=color]{height:44px;padding:4px;cursor:pointer}
+.label-like{font-weight:600;font-size:13px;color:#334155}
+.icon-picker{display:flex;flex-wrap:wrap;gap:8px}
+.icon-opt input{position:absolute;opacity:0;pointer-events:none}
+.icon-opt span{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;background:#fff}
+.icon-opt input:checked + span{border-color:var(--teal);background:#E6F2EF;color:var(--teal)}
+.icon-opt input:focus-visible + span{box-shadow:0 0 0 3px rgba(15,118,110,.25)}
+.mini .r span{display:flex;align-items:center;gap:6px}
+@media (max-width:1100px){.kpis-3{grid-template-columns:1fr}}

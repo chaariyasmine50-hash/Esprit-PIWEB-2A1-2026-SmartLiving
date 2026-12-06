@@ -1,16 +1,11 @@
 <?php
-/**
- * views/layout_admin.php
- * Global HTML layout for the BACKOFFICE (role "admin" only).
- * Visually distinct from the frontoffice (dark sidebar, "Administration" label).
- * Expects: $title (string), $content (string), $activePage (string), $user (UserModel)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 
 $activePage = $activePage ?? '';
 $modules = [
     ['alert', 'Incidents'], ['calendar', 'Green events'], ['chat', 'Forum'],
-    ['gift', 'Rewards'], ['flag', 'Complaints'], ['heart', 'Donations'],
+    ['flag', 'Complaints'], ['heart', 'Donations'],
 ];
 ?>
 <!DOCTYPE html>
@@ -33,6 +28,10 @@ $modules = [
 
     <p class="label">SHARED</p>
     <a href="index.php?action=admin_users" class="item <?= $activePage === 'users' ? 'on' : '' ?>"><?= icon('users') ?> Users</a>
+
+    <p class="label">GREEN REWARDS</p>
+    <a href="index.php?action=admin_packs" class="item <?= $activePage === 'packs' ? 'on' : '' ?>"><?= icon('grid') ?> Reward packs</a>
+    <a href="index.php?action=admin_rewards" class="item <?= $activePage === 'rewards' ? 'on' : '' ?>"><?= icon('gift') ?> Rewards</a>
 
     <p class="label">MODULES</p>
     <?php foreach ($modules as [$ic, $label]): ?>

@@ -13,7 +13,7 @@ class AuthController
     private PDO $db;
 
     public const ROLES    = ['user', 'admin'];
-    public const STATUSES = ['active', 'blocked'];
+    public const STATUSES = ['active', 'suspended'];
 
     public function __construct()
     {
@@ -201,9 +201,9 @@ class AuthController
             return $errors;
         }
 
-        // Business rule: a blocked account cannot log in
-        if ($user->getStatus() === 'blocked') {
-            $errors[] = "Your account has been blocked. Please contact the administrator.";
+        // Business rule: a suspended account cannot log in
+        if ($user->getStatus() === 'suspended') {
+            $errors[] = "Your account has been suspended. Please contact the administrator.";
             return $errors;
         }
 

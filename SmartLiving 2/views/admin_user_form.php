@@ -1,10 +1,5 @@
 <?php
-/**
- * views/admin_user_form.php
- * Backoffice: create a user ($editUser === null) or edit a user (incl. role management).
- * Expects: $user (UserModel, the admin), $editUser (?UserModel), $errors (array),
- *          $old (array), $csrfToken (string)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 $isEdit = $editUser !== null;
@@ -59,8 +54,8 @@ $isMe = $isEdit && $editUser->getId() === (int) ($_SESSION['user_id'] ?? 0);
                 <div class="field">
                     <label for="role">Role</label>
                     <select id="role" name="role" data-rules="required" <?= $isMe ? 'disabled' : '' ?>>
-                        <option value="user" <?= ($old['role'] ?? '') === 'user' ? 'selected' : '' ?>>User (citizen)</option>
-                        <option value="admin" <?= ($old['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Admin</option>
+                        <option value="user" <?= ($old['role'] ?? '') === 'user' ? 'selected' : '' ?>>Citizen</option>
+                        <option value="admin" <?= ($old['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrator</option>
                     </select>
                     <?php if ($isMe): ?><input type="hidden" name="role" value="admin"><?php endif; ?>
                     <small class="err"></small>
@@ -69,7 +64,7 @@ $isMe = $isEdit && $editUser->getId() === (int) ($_SESSION['user_id'] ?? 0);
                     <label for="status">Status</label>
                     <select id="status" name="status" data-rules="required" <?= $isMe ? 'disabled' : '' ?>>
                         <option value="active" <?= ($old['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
-                        <option value="blocked" <?= ($old['status'] ?? '') === 'blocked' ? 'selected' : '' ?>>Blocked</option>
+                        <option value="suspended" <?= ($old['status'] ?? '') === 'suspended' ? 'selected' : '' ?>>Suspended</option>
                     </select>
                     <?php if ($isMe): ?><input type="hidden" name="status" value="active"><?php endif; ?>
                     <small class="err"></small>
@@ -106,11 +101,11 @@ $isMe = $isEdit && $editUser->getId() === (int) ($_SESSION['user_id'] ?? 0);
     <div class="panel">
         <h3>Roles and access</h3>
         <p class="sub">What each role can do</p>
-        <div class="ai"><?= icon('user', 18) ?><div><b>User (citizen)</b><br>Front office only: personal space, profile, all citizen services.</div></div>
-        <div class="ai" style="background:#FDECEC;color:#7F1D1D"><?= icon('shield', 18) ?><div><b>Admin</b><br>Back office: dashboard, user management, roles and every module.</div></div>
-        <div class="ai" style="background:#FFF1E6;color:#7C2D12"><?= icon('ban', 18) ?><div><b>Blocked</b><br>The account still exists but cannot log in anymore.</div></div>
+        <div class="ai"><?= icon('user', 18) ?><div><b>Citizen</b><br>Front office only: personal space, profile, all citizen services.</div></div>
+        <div class="ai" style="background:#FDECEC;color:#7F1D1D"><?= icon('shield', 18) ?><div><b>Administrator</b><br>Back office: dashboard, user management, roles and every module.</div></div>
+        <div class="ai" style="background:#FFF1E6;color:#7C2D12"><?= icon('ban', 18) ?><div><b>Suspended</b><br>The account still exists but cannot log in anymore.</div></div>
         <?php if ($isMe): ?>
-            <p class="sub">You are editing your own account: you cannot change your role or block yourself.</p>
+            <p class="sub">You are editing your own account: you cannot change your role or suspend yourself.</p>
         <?php endif; ?>
     </div>
 </div>

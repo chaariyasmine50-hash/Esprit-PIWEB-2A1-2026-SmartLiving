@@ -33,10 +33,23 @@ Smart Living is a web platform that connects citizens and their municipality. Ci
 | List, search and filter users | Admin | `?action=admin_users` |
 | Create a user and choose his role | Admin | `?action=admin_user_create` |
 | Update a user, change role, status and points | Admin | `?action=admin_user_edit&id=…` |
-| Block / unblock an account | Admin | `?action=admin_user_toggle` |
+| Change a role (Citizen / Administrator) directly in the table | Admin | `?action=admin_user_role` |
+| Suspend / reactivate an account | Admin | `?action=admin_user_status` |
 | Delete a user | Admin | `?action=admin_user_delete` |
 
-**Roles:** `user` (citizen → front office) and `admin` (back office). Every sensitive page checks the role on the server (`requireAuth()` / `requireRole('admin')`). A user who opens an admin URL gets **403 – Access denied**. A blocked account cannot log in and is logged out immediately.
+**Roles:** `user` (citizen → front office) and `admin` (back office). Every sensitive page checks the role on the server (`requireAuth()` / `requireRole('admin')`). A user who opens an admin URL gets **403 – Access denied**. A suspended account cannot log in and is logged out immediately. The last administrator can never be demoted, suspended or deleted.
+
+### Green Rewards (Pack 1 --- * Reward) – done
+| Feature | Who | Action |
+|---|---|---|
+| See all packs: completed, in progress or locked | User | `?action=rewards` |
+| Open a pack: progress bar and rewards by level of points | User | `?action=pack&id=…` |
+| **AF** – Next pack: unlocked when the previous pack is completed | User | `?action=pack&id=…` |
+| **AF** – Leaderboard podium of the top 3 green citizens | User | `?action=rewards` |
+| Packs CRUD (name, description, level, color) + search | Admin | `?action=admin_packs` |
+| Rewards CRUD (name, description, points, icon, pack) + filter by pack | Admin | `?action=admin_rewards` |
+
+Business rules: P1 is always open; a pack opens when the citizen reaches the goal of the previous pack (the goal is the points of its most expensive reward); a locked pack cannot be opened even by typing its URL; two rewards of the same pack cannot have the same points; deleting a pack deletes its rewards.
 
 ### Modules (one per team member)
 | Module | Entities |
@@ -44,7 +57,7 @@ Smart Living is a web platform that connects citizens and their municipality. Ci
 | Urban Reporting | Incident, Task |
 | Green Events | GreenEvent, EventParticipation |
 | Forum | Post, Comment |
-| Green Rewards | Reward, Redemption |
+| Green Rewards | Pack, Reward |
 | Complaints | Reclamation, Response |
 | Donations | Campaign, Donation |
 
@@ -78,6 +91,9 @@ SmartLiving/
 │   ├── user_space.php, profile.php
 │   ├── admin_space.php, admin_users.php, admin_user_form.php
 │   └── error_403.php
+├── database/
+│   ├── add_user_status.sql   # migration: status column (active / suspended)
+│   └── green_rewards.sql     # migration: Green Rewards module (pack, reward)
 ├── docs/class_diagram.png
 ├── smartliving.sql           # database + demo accounts
 └── index.php                 # single entry point (?action=...)
@@ -108,7 +124,7 @@ SmartLiving/
 | Student 1 | User management + Urban Reporting |
 | Student 2 | Green Events |
 | Student 3 | Forum |
-| Student 4 | Green Rewards |
+| Yasmine Chaari | Green Rewards |
 | Student 5 | Complaints |
 | Student 6 | Donations |
 
