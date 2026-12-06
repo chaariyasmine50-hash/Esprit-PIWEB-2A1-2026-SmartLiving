@@ -22,7 +22,7 @@ ini_set('session.cookie_samesite', 'Lax');
 session_start();
 
 
-$sessionLifetime = 1800; // 30 minutes
+$sessionLifetime = 1800; 
 if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > $sessionLifetime)) {
     $_SESSION = [];
     session_destroy();
