@@ -33,6 +33,15 @@
         int: function (v) {
             return v === '' || /^\d{1,7}$/.test(v.trim()) || 'Please enter a positive whole number.';
         },
+        level: function (v) {
+            return v === '' || /^[1-9][0-9]?$/.test(v.trim()) || 'Enter a whole number between 1 and 99.';
+        },
+        points: function (v) {
+            return v === '' || /^[1-9][0-9]{0,5}$/.test(v.trim()) || 'Enter a whole number between 1 and 999999.';
+        },
+        hexcolor: function (v) {
+            return /^#[0-9A-Fa-f]{6}$/.test(v.trim()) || 'Choose a valid color.';
+        },
         min: function (v, n) {
             return v === '' || v.trim().length >= parseInt(n, 10) || 'At least ' + n + ' characters.';
         },
@@ -104,7 +113,7 @@
         });
     }
 
-    // Confirmation before dangerous actions (delete, block...).
+    // Confirmation before dangerous actions (delete, suspend...).
     // No inline onclick: the Content-Security-Policy forbids inline JavaScript.
     function setupConfirm(form) {
         form.addEventListener('submit', function (event) {

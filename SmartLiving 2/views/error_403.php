@@ -1,8 +1,5 @@
 <?php
-/**
- * views/error_403.php
- * Shown when a logged-in user tries to open a page reserved to another role.
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 ?>

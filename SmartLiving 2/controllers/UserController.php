@@ -182,12 +182,15 @@ class UserController
             } else {
                 $points = (int) $pointsRaw;
             }
-            // An admin cannot remove his own admin role or block himself
+            // An admin cannot remove his own admin role or suspend himself
             if ($id === (int) ($_SESSION['user_id'] ?? 0) && ($role !== 'admin' || $status !== 'active')) {
-                $errors[] = "You cannot change your own role or block your own account.";
+                $errors[] = "You cannot change your own role or suspend your own account.";
             }
             if ($password !== '') {
                 $errors = array_merge($errors, AuthController::validatePassword($password, (string) ($post['password_confirm'] ?? '')));
+            }
+            if ($user->getRole() === 'admin' && $role !== 'admin' && $this->countAdmins() <= 1) {
+                $errors[] = "The last administrator cannot lose the admin role.";
             }
         }
 
@@ -259,25 +262,92 @@ class UserController
         $stmt->execute(['password' => password_hash($plain, PASSWORD_DEFAULT), 'id' => $id]);
     }
 
+    // ==============================================================
+    // ROLE & ACCOUNT STATUS MANAGEMENT (admin)
+    // ==============================================================
+
     /**
-     * Admin: block / unblock an account
+     * Admin changes the role of an account (user <-> admin).
+     * Rules: never your own role, and never remove the last administrator.
      */
-    public function toggleStatus(int $id, array $post): array
+    public function updateRole(int $id, array $post): array
     {
         if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
             return ["Invalid security token. Please try again."];
         }
+        $role = (string) ($post['role'] ?? '');
+        if (!in_array($role, AuthController::ROLES, true)) {
+            return ["Invalid role."];
+        }
         if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
-            return ["You cannot block your own account."];
+            return ["You cannot change your own role."];
         }
         $user = $this->findById($id);
         if (!$user) {
             return ["User not found."];
         }
-        $new  = $user->getStatus() === 'active' ? 'blocked' : 'active';
-        $stmt = $this->db->prepare('UPDATE users SET status = :status WHERE id = :id');
-        $stmt->execute(['status' => $new, 'id' => $id]);
+        if ($user->getRole() === 'admin' && $role !== 'admin' && $this->countAdmins() <= 1) {
+            return ["The last administrator cannot lose the admin role."];
+        }
+
+        $stmt = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+        $stmt->execute(['role' => $role, 'id' => $id]);
         return [];
+    }
+
+    /**
+     * Admin suspends or reactivates an account.
+     * A suspended account still exists but cannot log in (checked at login and on every request).
+     */
+    public function updateStatus(int $id, array $post): array
+    {
+        if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+            return ["Invalid security token. Please try again."];
+        }
+        $status = (string) ($post['status'] ?? '');
+        if (!in_array($status, AuthController::STATUSES, true)) {
+            return ["Invalid status."];
+        }
+        if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
+            return ["You cannot suspend your own account."];
+        }
+        $user = $this->findById($id);
+        if (!$user) {
+            return ["User not found."];
+        }
+        if ($status === 'suspended' && $user->getRole() === 'admin' && $this->countActiveAdmins() <= 1) {
+            return ["The last active administrator cannot be suspended."];
+        }
+
+        $stmt = $this->db->prepare('UPDATE users SET status = :status WHERE id = :id');
+        $stmt->execute(['status' => $status, 'id' => $id]);
+        return [];
+    }
+
+    /**
+     * Numbers shown on the user management page
+     */
+    public function getCounts(): array
+    {
+        $row = $this->db->query(
+            "SELECT COUNT(*) AS total,
+                    SUM(role = 'admin') AS administrators,
+                    SUM(role = 'user') AS citizens,
+                    SUM(status = 'suspended') AS suspended
+             FROM users"
+        )->fetch();
+
+        return [
+            'total'          => (int) ($row['total'] ?? 0),
+            'administrators' => (int) ($row['administrators'] ?? 0),
+            'citizens'       => (int) ($row['citizens'] ?? 0),
+            'suspended'      => (int) ($row['suspended'] ?? 0),
+        ];
+    }
+
+    private function countActiveAdmins(): int
+    {
+        return (int) $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND status = 'active'")->fetchColumn();
     }
 
     // ==============================================================
@@ -294,6 +364,10 @@ class UserController
         }
         if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
             return ["You cannot delete your own account from the admin panel."];
+        }
+        $target = $this->findById($id);
+        if ($target && $target->getRole() === 'admin' && $this->countAdmins() <= 1) {
+            return ["The last administrator account cannot be deleted."];
         }
         $stmt = $this->db->prepare('DELETE FROM users WHERE id = :id');
         $stmt->execute(['id' => $id]);

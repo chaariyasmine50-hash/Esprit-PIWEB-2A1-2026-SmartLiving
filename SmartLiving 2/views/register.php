@@ -1,8 +1,5 @@
 <?php
-/**
- * views/register.php
- * Expects: $errors (array), $old (array of previous input values), $csrfToken (string)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 $old = $old ?? [];

@@ -1,10 +1,5 @@
 <?php
-/**
- * views/admin_space.php
- * Backoffice dashboard - visually distinct from the frontoffice.
- * Expects: $user (UserModel), $allUsers (UserModel[]), $latestUsers (UserModel[]),
- *          $totalUsers, $totalAdmins, $totalRegular, $totalBlocked (int), $flash (?array)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 $pct = fn(int $n) => $totalUsers > 0 ? round($n * 100 / $totalUsers) : 0;
@@ -20,7 +15,7 @@ $pct = fn(int $n) => $totalUsers > 0 ? round($n * 100 / $totalUsers) : 0;
     <div class="kpi"><div class="i" style="background:#E6F2EF;color:#0F766E"><?= icon('users', 26) ?></div><div><b><?= $totalUsers ?></b><span>Total accounts</span></div></div>
     <div class="kpi"><div class="i" style="background:#E8EFFD;color:#2563EB"><?= icon('user', 26) ?></div><div><b><?= $totalRegular ?></b><span>Regular users (citizens)</span></div></div>
     <div class="kpi"><div class="i" style="background:#FDECEC;color:#DC2626"><?= icon('shield', 26) ?></div><div><b><?= $totalAdmins ?></b><span>Administrators</span></div></div>
-    <div class="kpi"><div class="i" style="background:#FFF1E6;color:#C2410C"><?= icon('ban', 26) ?></div><div><b><?= $totalBlocked ?></b><span>Blocked accounts</span></div></div>
+    <div class="kpi"><div class="i" style="background:#FFF1E6;color:#C2410C"><?= icon('ban', 26) ?></div><div><b><?= $totalSuspended ?></b><span>Suspended accounts</span></div></div>
 </div>
 
 <div class="grid2">
@@ -57,8 +52,8 @@ $pct = fn(int $n) => $totalUsers > 0 ? round($n * 100 / $totalUsers) : 0;
         <div class="mini">
             <div><div class="r"><span>Citizens (user)</span><b><?= $totalRegular ?></b></div><div class="progress"><i style="width:<?= $pct($totalRegular) ?>%;background:#2563EB"></i></div></div>
             <div><div class="r"><span>Administrators</span><b><?= $totalAdmins ?></b></div><div class="progress"><i style="width:<?= $pct($totalAdmins) ?>%;background:#DC2626"></i></div></div>
-            <div><div class="r"><span>Active accounts</span><b><?= $totalUsers - $totalBlocked ?></b></div><div class="progress"><i style="width:<?= $pct($totalUsers - $totalBlocked) ?>%;background:#16A34A"></i></div></div>
-            <div><div class="r"><span>Blocked accounts</span><b><?= $totalBlocked ?></b></div><div class="progress"><i style="width:<?= $pct($totalBlocked) ?>%;background:#EA580C"></i></div></div>
+            <div><div class="r"><span>Active accounts</span><b><?= $totalUsers - $totalSuspended ?></b></div><div class="progress"><i style="width:<?= $pct($totalUsers - $totalSuspended) ?>%;background:#16A34A"></i></div></div>
+            <div><div class="r"><span>Suspended accounts</span><b><?= $totalSuspended ?></b></div><div class="progress"><i style="width:<?= $pct($totalSuspended) ?>%;background:#EA580C"></i></div></div>
         </div>
 
         <h3 style="margin-top:26px">Latest sign-ups</h3>

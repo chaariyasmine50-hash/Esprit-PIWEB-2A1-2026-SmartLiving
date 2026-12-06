@@ -1,8 +1,5 @@
 <?php
-/**
- * views/login.php
- * Expects: $errors (array), $old (array), $csrfToken (string)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 $old = $old ?? [];

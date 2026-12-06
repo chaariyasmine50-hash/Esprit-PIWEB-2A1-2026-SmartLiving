@@ -1,9 +1,5 @@
 <?php
-/**
- * views/user_space.php
- * Frontoffice home of a logged-in citizen.
- * Expects: $user (UserModel), $flash (?array)
- */
+
 require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 
@@ -11,7 +7,7 @@ $modules = [
     ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.'],
     ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.'],
     ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.'],
-    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Exchange your green points for local rewards and vouchers.'],
+    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Collect green points and unlock packs of rewards from your city.'],
     ['flag',     '#FDECEC', '#DC2626', 'Complaints',      'Not satisfied with a service? File a complaint and get an official answer.'],
     ['heart',    '#FCE7F3', '#DB2777', 'Donations',       'Support green projects in your city: parks, trees, recycling points.'],
 ];
@@ -34,7 +30,11 @@ $modules = [
                         <div class="ic" style="background:<?= e($bg) ?>;color:<?= e($fg) ?>"><?= icon($ic, 26) ?></div>
                         <h3><?= e($name) ?></h3>
                         <p><?= e($desc) ?></p>
-                        <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
+                        <?php if ($name === 'Green rewards'): ?>
+                            <a href="index.php?action=rewards" class="tag t-green" style="align-self:flex-start">Open <?= icon('arrow', 12) ?></a>
+                        <?php else: ?>
+                            <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
