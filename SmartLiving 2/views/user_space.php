@@ -17,9 +17,9 @@ $modules = [
 ];
 ?>
 <section class="page-head"><div class="container">
-    <p class="crumbs">Home / My space</p>
-    <h1>Welcome, <?= e($user->getFirstName() !== '' ? $user->getFirstName() : $user->getUsername()) ?> 👋</h1>
-    <p>This is your personal space (frontoffice). From here you can manage your account and use every Smart Living service.</p>
+    <p class="crumbs"><?= i18n_text('Home / My space') ?></p>
+    <h1><?= i18n_text('Welcome,') ?> <?= e($user->getFirstName() !== '' ? $user->getFirstName() : $user->getUsername()) ?> 👋</h1>
+    <p><?= i18n_text('This is your personal space (frontoffice). From here you can manage your account and use every Smart Living service.') ?></p>
 </div></section>
 
 <section class="block"><div class="container">
@@ -27,17 +27,17 @@ $modules = [
 
     <div class="layout-side">
         <div>
-            <div class="sec-head left"><span class="eyebrow">Services</span><h2>What do you want to do today?</h2></div>
+            <div class="sec-head left"><span class="eyebrow"><?= i18n_text('Services') ?></span><h2><?= i18n_text('What do you want to do today?') ?></h2></div>
             <div class="modules">
                 <?php foreach ($modules as [$ic, $bg, $fg, $name, $desc, $url]): ?>
                     <div class="module">
                         <div class="ic" style="background:<?= e($bg) ?>;color:<?= e($fg) ?>"><?= icon($ic, 26) ?></div>
-                        <h3><?= e($name) ?></h3>
-                        <p><?= e($desc) ?></p>
+                        <h3><?= i18n_text($name) ?></h3>
+                        <p><?= i18n_text($desc) ?></p>
                         <?php if ($url !== ''): ?>
-                            <a class="more" href="<?= e($url) ?>">Report or track incidents</a>
+                            <a class="more" href="<?= e($url) ?>"><?= i18n_text('Report or track incidents') ?></a>
                         <?php else: ?>
-                            <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
+                            <span class="tag t-gray" style="align-self:flex-start"><?= i18n_text('Coming soon') ?></span>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
@@ -49,20 +49,20 @@ $modules = [
                 <div class="avatar big"><?= e($user->getInitials()) ?></div>
                 <h3><?= e($user->getFullName()) ?></h3>
                 <p class="muted">@<?= e($user->getUsername()) ?></p>
-                <span class="badge <?= $user->getRole() === 'admin' ? 'badge-admin' : 'badge-user' ?>">Role: <?= e(ucfirst($user->getRole())) ?></span>
+                <span class="badge <?= $user->getRole() === 'admin' ? 'badge-admin' : 'badge-user' ?>"><?= i18n_text('Role:') ?> <?= i18n_enum($user->getRole()) ?></span>
 
                 <table class="t mini">
-                    <tr><th>ID</th><td><?= $user->getId() ?></td></tr>
-                    <tr><th>Email</th><td><?= e($user->getEmail()) ?></td></tr>
-                    <tr><th>Member since</th><td><?= e(date('d M Y', strtotime($user->getCreatedAt()) ?: time())) ?></td></tr>
+                    <tr><th><?= i18n_text('ID') ?></th><td><?= $user->getId() ?></td></tr>
+                    <tr><th><?= i18n_text('Email') ?></th><td><?= e($user->getEmail()) ?></td></tr>
+                    <tr><th><?= i18n_text('Member since') ?></th><td><?= e(date('d M Y', strtotime($user->getCreatedAt()) ?: time())) ?></td></tr>
                 </table>
-                <a href="index.php?action=profile" class="btn btn-outline btn-block"><?= icon('edit', 16) ?> Edit my profile</a>
+                <a href="index.php?action=profile" class="btn btn-outline btn-block"><?= icon('edit', 16) ?> <?= i18n_text('Edit my profile') ?></a>
             </div>
 
             <div class="points-card">
-                <span>Your green points</span>
+                <span><?= i18n_text('Your green points') ?></span>
                 <b><?= $user->getPoints() ?></b>
-                <small>Earn points by reporting problems and joining green events.</small>
+                <small><?= i18n_text('Earn points by reporting problems and joining green events.') ?></small>
             </div>
         </aside>
     </div>

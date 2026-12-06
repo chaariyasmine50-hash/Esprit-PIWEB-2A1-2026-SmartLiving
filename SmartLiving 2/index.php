@@ -21,13 +21,16 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > 
 }
 $_SESSION['last_activity'] = time();
 
+require_once __DIR__ . '/services/I18n.php';
+$hasLanguagePreference = I18n::initialize();
+
 // ------------------------------------------------------------------
 // 3. HTTP security headers
 // ------------------------------------------------------------------
 header('X-Frame-Options: DENY');                 // anti clickjacking
 header('X-Content-Type-Options: nosniff');       // prevents MIME-sniffing
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'"); // limits XSS
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'"); // limits XSS and permits OpenStreetMap tiles
 
 // ------------------------------------------------------------------
 // 4. Controllers
@@ -36,11 +39,16 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/IncidentCategoryController.php';
 require_once __DIR__ . '/controllers/IncidentController.php';
+require_once __DIR__ . '/controllers/TaskController.php';
+require_once __DIR__ . '/controllers/NotificationController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
 $incidentCategoryController = new IncidentCategoryController($authController);
 $incidentController = new IncidentController($authController);
+$taskController = new TaskController($authController);
+$notificationController = new NotificationController($authController);
+$languageCsrfToken = $authController->getCsrfToken();
 
 // Re-check the logged-in account on EVERY request (not only at login):
 // a deleted or blocked account is logged out at once, and a role changed
@@ -69,7 +77,62 @@ function redirect(string $action, string $extra = ''): void
 $action = $_GET['action'] ?? 'home';
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
+if (!$hasLanguagePreference && !in_array($action, ['language', 'set_language'], true)) {
+    redirect('language');
+}
+
 switch ($action) {
+
+    case 'language':
+        $csrfToken = $languageCsrfToken;
+        require __DIR__ . '/views/language_select.php';
+        break;
+
+    case 'set_language':
+        header('Cache-Control: no-store, private');
+        $isAjaxLanguageRequest = ($_POST['ajax'] ?? '') === '1';
+        if (!$isPost || !$authController->verifyCsrfToken(
+            is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null
+        )) {
+            http_response_code($isPost ? 403 : 405);
+            if ($isAjaxLanguageRequest) {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['error' => 'The language could not be changed. Please try again.']);
+                exit;
+            }
+            $csrfToken = $languageCsrfToken;
+            $languageError = 'The language could not be changed. Please try again.';
+            require __DIR__ . '/views/language_select.php';
+            break;
+        }
+
+        $requestedLocale = is_string($_POST['locale'] ?? null) ? $_POST['locale'] : '';
+        if (!I18n::setLocale($requestedLocale)) {
+            http_response_code(422);
+            if ($isAjaxLanguageRequest) {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['error' => 'Choose a supported language.']);
+                exit;
+            }
+            $csrfToken = $languageCsrfToken;
+            $languageError = 'Choose a supported language.';
+            require __DIR__ . '/views/language_select.php';
+            break;
+        }
+
+        if ($isAjaxLanguageRequest) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'locale' => I18n::locale(),
+                'direction' => I18n::direction(),
+                'catalog' => I18n::catalog(),
+                'catalog_version' => I18n::catalogVersion(),
+            ], JSON_THROW_ON_ERROR);
+            exit;
+        }
+
+        redirect('home');
+        break;
 
     // ---------------- HOME ----------------
     case 'home':
@@ -158,6 +221,62 @@ switch ($action) {
         $csrfToken = $authController->getCsrfToken();
         $flash = AuthController::takeFlash();
         require __DIR__ . '/views/incidents.php';
+        break;
+
+    case 'notification_unread_count':
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        if (!AuthController::hasRole('user')) {
+            http_response_code(403);
+            echo json_encode(['error' => 'You are not authorized to access these notifications.'], JSON_THROW_ON_ERROR);
+            exit;
+        }
+        try {
+            $unreadCount = $notificationController->countUnreadForUser((int) $_SESSION['user_id']);
+            echo json_encode(['count' => $unreadCount], JSON_THROW_ON_ERROR);
+        } catch (RuntimeException) {
+            http_response_code(503);
+            echo json_encode(
+                ['error' => 'Unable to load notification count.'],
+                JSON_THROW_ON_ERROR
+            );
+        }
+        exit;
+
+    case 'notifications':
+        AuthController::requireRole('user');
+        $notificationError = null;
+        try {
+            $notifications = $notificationController->findForUser((int) $_SESSION['user_id']);
+        } catch (RuntimeException) {
+            $notifications = [];
+            $notificationError = 'Unable to load notifications.';
+        }
+        $csrfToken = $authController->getCsrfToken();
+        $flash = AuthController::takeFlash();
+        require __DIR__ . '/views/notifications.php';
+        break;
+
+    case 'notification_mark_read':
+        AuthController::requireRole('user');
+        if (!$isPost) {
+            AuthController::flash('error', 'Invalid request method.');
+            redirect('notifications');
+        }
+        $rawNotificationId = $_POST['id'] ?? null;
+        $notificationId = is_string($rawNotificationId)
+            ? filter_var($rawNotificationId, FILTER_VALIDATE_INT)
+            : false;
+        $errors = $notificationController->markAsRead(
+            $notificationId === false ? 0 : (int) $notificationId,
+            (int) $_SESSION['user_id'],
+            $_POST
+        );
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'Notification marked as read.'
+        );
+        redirect('notifications');
         break;
 
     case 'incident_create':
@@ -254,10 +373,111 @@ switch ($action) {
         $incident = $record['incident'];
         $canEdit = !$isAdmin && $incident->getUserId() === (int) $_SESSION['user_id']
             && $incident->getStatus() === 'SUBMITTED';
+        $tasks = $taskController->findForIncident(
+            $incident->getId(),
+            $isAdmin ? null : (int) $_SESSION['user_id'],
+            $isAdmin
+        );
         $csrfToken = $authController->getCsrfToken();
         $flash = AuthController::takeFlash();
         $errors = [];
         require __DIR__ . '/views/incident_detail.php';
+        break;
+
+    case 'task_create':
+        AuthController::requireRole('admin');
+        $rawIncidentId = $_GET['incident_id'] ?? null;
+        $incidentId = is_string($rawIncidentId) ? filter_var($rawIncidentId, FILTER_VALIDATE_INT) : false;
+        $record = $incidentId === false ? null : $incidentController->findById((int) $incidentId, null, true);
+        if (!$record) {
+            http_response_code(404);
+            redirect('admin_incidents');
+        }
+
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $incident = $record['incident'];
+        $task = null;
+        if ($isPost) {
+            $errors = $taskController->create($incident->getId(), $_POST);
+            AuthController::flash(
+                $errors ? 'error' : 'success',
+                $errors ? $errors[0] : 'The task has been added.'
+            );
+            redirect('incident_show', '&id=' . $incident->getId());
+        }
+
+        $errors = [];
+        $old = [];
+        $csrfToken = $authController->getCsrfToken();
+        $flash = null;
+        require __DIR__ . '/views/task_form.php';
+        break;
+
+    case 'task_edit':
+        AuthController::requireRole('admin');
+        $rawIncidentId = $_GET['incident_id'] ?? null;
+        $rawTaskId = $_GET['id'] ?? null;
+        $incidentId = is_string($rawIncidentId) ? filter_var($rawIncidentId, FILTER_VALIDATE_INT) : false;
+        $taskId = is_string($rawTaskId) ? filter_var($rawTaskId, FILTER_VALIDATE_INT) : false;
+        $record = $incidentId === false ? null : $incidentController->findById((int) $incidentId, null, true);
+        if (!$record) {
+            http_response_code(404);
+            redirect('admin_incidents');
+        }
+        $incident = $record['incident'];
+        $task = $taskId === false
+            ? null
+            : $taskController->findByIdForIncident((int) $taskId, $incident->getId());
+        if (!$task) {
+            AuthController::flash('error', 'Task not found for this incident.');
+            redirect('incident_show', '&id=' . $incident->getId());
+        }
+
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        if ($isPost) {
+            $errors = $taskController->update($task->getId(), $incident->getId(), $_POST);
+            AuthController::flash(
+                $errors ? 'error' : 'success',
+                $errors ? $errors[0] : 'The task has been updated.'
+            );
+            redirect('incident_show', '&id=' . $incident->getId());
+        }
+
+        $errors = [];
+        $old = [];
+        $csrfToken = $authController->getCsrfToken();
+        $flash = null;
+        require __DIR__ . '/views/task_form.php';
+        break;
+
+    case 'task_delete':
+        AuthController::requireRole('admin');
+        if (!$isPost) {
+            AuthController::flash('error', 'Invalid request method.');
+            redirect('admin_incidents');
+        }
+        $rawIncidentId = $_POST['incident_id'] ?? null;
+        $rawTaskId = $_POST['id'] ?? null;
+        $incidentId = is_string($rawIncidentId) ? filter_var($rawIncidentId, FILTER_VALIDATE_INT) : false;
+        $taskId = is_string($rawTaskId) ? filter_var($rawTaskId, FILTER_VALIDATE_INT) : false;
+        $incident = $incidentId === false
+            ? null
+            : $incidentController->findById((int) $incidentId, null, true);
+        if (!$incident) {
+            AuthController::flash('error', 'Incident not found.');
+            redirect('admin_incidents');
+        }
+
+        $errors = $taskController->delete(
+            $taskId === false ? 0 : (int) $taskId,
+            $incident['incident']->getId(),
+            $_POST
+        );
+        AuthController::flash(
+            $errors ? 'error' : 'success',
+            $errors ? $errors[0] : 'The task has been deleted.'
+        );
+        redirect('incident_show', '&id=' . $incident['incident']->getId());
         break;
 
     case 'incident_delete':
@@ -300,6 +520,42 @@ switch ($action) {
         header('Cache-Control: private, no-store');
         header('X-Content-Type-Options: nosniff');
         readfile($photo['path']);
+        exit;
+
+    case 'incident_geocode':
+        AuthController::requireRole('user');
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+
+        if (!$isPost) {
+            http_response_code(405);
+            header('Allow: POST');
+            echo json_encode(['error' => 'Use POST for address lookup.']);
+            exit;
+        }
+        if (!$authController->verifyCsrfToken(
+            is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null
+        )) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Invalid security token.']);
+            exit;
+        }
+
+        require_once __DIR__ . '/services/NominatimReverseGeocoder.php';
+        try {
+            $geocoder = new NominatimReverseGeocoder(I18n::locale());
+            $address = $geocoder->reverse(
+                $_POST['latitude'] ?? null,
+                $_POST['longitude'] ?? null
+            );
+            echo json_encode(['address' => $address], JSON_THROW_ON_ERROR);
+        } catch (InvalidArgumentException) {
+            http_response_code(422);
+            echo json_encode(['error' => 'Choose valid map coordinates.']);
+        } catch (RuntimeException) {
+            http_response_code(503);
+            echo json_encode(['error' => 'Address lookup is temporarily unavailable.']);
+        }
         exit;
 
     // ---------------- MY PROFILE: read + update (frontoffice) ----------------
@@ -387,6 +643,15 @@ switch ($action) {
         require __DIR__ . '/views/admin_space.php';
         break;
 
+    case 'admin_analytics':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $incidentAnalytics = $incidentController->getAnalyticsData();
+        $taskAnalytics = $taskController->getAnalyticsStats();
+        $totalUsers = $authController->countAllUsers();
+        require __DIR__ . '/views/admin_analytics.php';
+        break;
+
     // ---------------- ADMIN: INCIDENT CATEGORIES ----------------
     case 'admin_incident_categories':
         AuthController::requireRole('admin');
@@ -395,6 +660,39 @@ switch ($action) {
         $flash = AuthController::takeFlash();
         $csrfToken = $authController->getCsrfToken();
         require __DIR__ . '/views/admin_incident_categories.php';
+        break;
+
+    case 'admin_incident_map':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $filters = [
+            'category_id' => is_string($_GET['category_id'] ?? null) ? $_GET['category_id'] : '',
+            'priority' => is_string($_GET['priority'] ?? null) ? $_GET['priority'] : '',
+            'status' => is_string($_GET['status'] ?? null) ? $_GET['status'] : '',
+        ];
+        $categoryId = $filters['category_id'] !== ''
+            ? filter_var($filters['category_id'], FILTER_VALIDATE_INT)
+            : false;
+        if ($filters['category_id'] !== '' && ($categoryId === false || $categoryId < 1)) {
+            $filters['category_id'] = '';
+        }
+        if ($filters['priority'] !== ''
+            && !in_array($filters['priority'], IncidentController::PRIORITIES, true)) {
+            $filters['priority'] = '';
+        }
+        if ($filters['status'] !== ''
+            && !in_array($filters['status'], IncidentController::STATUSES, true)) {
+            $filters['status'] = '';
+        }
+        $categories = $incidentCategoryController->findAll();
+        $mapIncidents = $incidentController->findMapIncidents($filters);
+        $mapIncidentsJson = json_encode(
+            $mapIncidents,
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
+        $includeCityIncidentMap = true;
+        require __DIR__ . '/views/admin_city_incident_map.php';
         break;
 
     // ---------------- ADMIN: INCIDENT MANAGEMENT ----------------
@@ -624,6 +922,6 @@ switch ($action) {
 
     default:
         http_response_code(404);
-        echo '404 - Page not found';
+        echo i18n_translate('404 - Page not found');
         break;
 }

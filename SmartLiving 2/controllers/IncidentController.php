@@ -120,6 +120,80 @@ class IncidentController
     }
 
     /**
+     * Returns only non-private fields for incidents with valid map coordinates.
+     *
+     * @return array<int, array{id: int, title: string, categoryName: ?string, priority: ?string, status: string, location: ?string, latitude: float, longitude: float}>
+     */
+    public function findMapIncidents(array $filters = []): array
+    {
+        if (!AuthController::hasRole('admin')) {
+            return [];
+        }
+
+        $sql = 'SELECT i.id, i.title, c.name AS category_name, i.priority, i.status,
+                       i.location, i.latitude, i.longitude
+                FROM incident i
+                LEFT JOIN incident_category c ON c.id = i.category_id
+                WHERE i.latitude BETWEEN -90 AND 90
+                  AND i.longitude BETWEEN -180 AND 180';
+        $params = [];
+
+        $categoryValue = $filters['category_id'] ?? '';
+        $categoryId = is_string($categoryValue) || is_int($categoryValue)
+            ? filter_var($categoryValue, FILTER_VALIDATE_INT)
+            : false;
+        if ($categoryId !== false && $categoryId > 0) {
+            $sql .= ' AND i.category_id = :category_id';
+            $params['category_id'] = $categoryId;
+        }
+
+        $priority = is_string($filters['priority'] ?? null) ? $filters['priority'] : '';
+        if ($priority !== '' && in_array($priority, self::PRIORITIES, true)) {
+            $sql .= ' AND i.priority = :priority';
+            $params['priority'] = $priority;
+        }
+
+        $status = is_string($filters['status'] ?? null) ? $filters['status'] : '';
+        if ($status !== '' && in_array($status, self::STATUSES, true)) {
+            $sql .= ' AND i.status = :status';
+            $params['status'] = $status;
+        }
+
+        $sql .= ' ORDER BY i.createdAt DESC, i.id DESC';
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+            $incidents = [];
+            foreach ($stmt->fetchAll() as $row) {
+                $latitude = (float) $row['latitude'];
+                $longitude = (float) $row['longitude'];
+                if (!is_finite($latitude) || !is_finite($longitude)
+                    || $latitude < -90 || $latitude > 90
+                    || $longitude < -180 || $longitude > 180) {
+                    continue;
+                }
+
+                $incidents[] = [
+                    'id' => (int) $row['id'],
+                    'title' => (string) $row['title'],
+                    'categoryName' => isset($row['category_name']) ? (string) $row['category_name'] : null,
+                    'priority' => isset($row['priority']) ? (string) $row['priority'] : null,
+                    'status' => (string) $row['status'],
+                    'location' => isset($row['location']) ? (string) $row['location'] : null,
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
+                ];
+            }
+
+            return $incidents;
+        } catch (PDOException) {
+            error_log('Incident map query failed.');
+            throw new RuntimeException('Unable to load the city incident map.');
+        }
+    }
+
+    /**
      * Returns null when the incident does not exist or is not visible to the viewer.
      *
      * @return array{incident: Incident, categoryName: ?string, citizenName: string, username: string}|null
@@ -437,14 +511,15 @@ class IncidentController
         try {
             $this->db->beginTransaction();
             $stmt = $this->db->prepare(
-                'SELECT status FROM incident WHERE id = :id FOR UPDATE'
+                'SELECT status, userId FROM incident WHERE id = :id FOR UPDATE'
             );
             $stmt->execute(['id' => $id]);
-            $currentStatus = $stmt->fetchColumn();
-            if (!is_string($currentStatus)) {
+            $incidentRow = $stmt->fetch();
+            if (!$incidentRow) {
                 $this->db->rollBack();
                 return ['Incident not found.'];
             }
+            $currentStatus = (string) $incidentRow['status'];
             if (!$this->isValidTransition($currentStatus, $status)) {
                 $this->db->rollBack();
                 return ['That status transition is not allowed.'];
@@ -454,11 +529,23 @@ class IncidentController
                 'UPDATE incident SET status = :status, priority = :priority WHERE id = :id'
             );
             $update->execute(['status' => $status, 'priority' => $priority, 'id' => $id]);
+            if ($currentStatus !== $status) {
+                $notification = $this->db->prepare(
+                    'INSERT INTO incident_notification (incident_id, user_id, status)
+                     VALUES (:incident_id, :user_id, :status)
+                     ON DUPLICATE KEY UPDATE id = id'
+                );
+                $notification->execute([
+                    'incident_id' => $id,
+                    'user_id' => (int) $incidentRow['userId'],
+                    'status' => $status,
+                ]);
+            }
             $this->db->commit();
         } catch (PDOException) {
             $this->rollbackIfNeeded();
-            error_log('Incident administrator update failed.');
-            return ['Unable to update the incident. Please try again.'];
+            error_log('Incident administrator update or notification failed.');
+            return ['Unable to update the incident and notify its owner. Apply the notification migration if needed, then try again.'];
         }
 
         return [];
@@ -491,6 +578,126 @@ class IncidentController
         } catch (PDOException) {
             error_log('Incident status statistics query failed.');
             throw new RuntimeException('Unable to load incident statistics.');
+        }
+    }
+
+    /**
+     * @return array{
+     *   summary: array{total: int, pending: int, inProgress: int, resolved: int, resolutionRate: float},
+     *   byMonth: array<int, array{year: int, month: int, total: int}>,
+     *   byCategory: array<int, array{categoryName: ?string, total: int}>,
+     *   byStatus: array<int, array{label: string, total: int}>,
+     *   byPriority: array<int, array{label: ?string, total: int}>
+     * }
+     */
+    public function getAnalyticsData(): array
+    {
+        try {
+            $summaryStmt = $this->db->prepare(
+                'SELECT COUNT(*) AS total,
+                        COALESCE(SUM(CASE WHEN status = :submitted THEN 1 ELSE 0 END), 0) AS pending,
+                        COALESCE(SUM(CASE WHEN status = :in_progress THEN 1 ELSE 0 END), 0) AS in_progress,
+                        COALESCE(SUM(CASE WHEN status = :resolved THEN 1 ELSE 0 END), 0) AS resolved
+                 FROM incident'
+            );
+            $summaryStmt->execute([
+                'submitted' => 'SUBMITTED',
+                'in_progress' => 'IN_PROGRESS',
+                'resolved' => 'RESOLVED',
+            ]);
+            $summaryRow = $summaryStmt->fetch();
+            $total = (int) ($summaryRow['total'] ?? 0);
+            $resolved = (int) ($summaryRow['resolved'] ?? 0);
+
+            $monthStart = (new DateTimeImmutable('first day of this month 00:00:00'))->modify('-11 months');
+            $monthEnd = $monthStart->modify('+12 months');
+            $monthStmt = $this->db->prepare(
+                'SELECT YEAR(createdAt) AS report_year, MONTH(createdAt) AS report_month, COUNT(*) AS total
+                 FROM incident
+                 WHERE createdAt >= :start_date AND createdAt < :end_date
+                 GROUP BY YEAR(createdAt), MONTH(createdAt)'
+            );
+            $monthStmt->execute([
+                'start_date' => $monthStart->format('Y-m-d H:i:s'),
+                'end_date' => $monthEnd->format('Y-m-d H:i:s'),
+            ]);
+            $monthlyCounts = [];
+            foreach ($monthStmt->fetchAll() as $row) {
+                $key = (int) $row['report_year'] . '-' . (int) $row['report_month'];
+                $monthlyCounts[$key] = (int) $row['total'];
+            }
+
+            $byMonth = [];
+            for ($offset = 0; $offset < 12; $offset++) {
+                $month = $monthStart->modify('+' . $offset . ' months');
+                $year = (int) $month->format('Y');
+                $monthNumber = (int) $month->format('n');
+                $byMonth[] = [
+                    'year' => $year,
+                    'month' => $monthNumber,
+                    'total' => $monthlyCounts[$year . '-' . $monthNumber] ?? 0,
+                ];
+            }
+
+            $categoryStmt = $this->db->prepare(
+                'SELECT c.name AS category_name, COUNT(*) AS total
+                 FROM incident i
+                 LEFT JOIN incident_category c ON c.id = i.category_id
+                 GROUP BY c.id, c.name
+                 ORDER BY total DESC, c.name ASC'
+            );
+            $categoryStmt->execute();
+
+            $statusStmt = $this->db->prepare(
+                'SELECT status AS label, COUNT(*) AS total
+                 FROM incident
+                 GROUP BY status
+                 ORDER BY total DESC, status ASC'
+            );
+            $statusStmt->execute();
+
+            $priorityStmt = $this->db->prepare(
+                'SELECT priority AS label, COUNT(*) AS total
+                 FROM incident
+                 GROUP BY priority
+                 ORDER BY total DESC, priority ASC'
+            );
+            $priorityStmt->execute();
+
+            return [
+                'summary' => [
+                    'total' => $total,
+                    'pending' => (int) ($summaryRow['pending'] ?? 0),
+                    'inProgress' => (int) ($summaryRow['in_progress'] ?? 0),
+                    'resolved' => $resolved,
+                    'resolutionRate' => $total > 0 ? round($resolved * 100 / $total, 1) : 0.0,
+                ],
+                'byMonth' => $byMonth,
+                'byCategory' => array_map(
+                    static fn(array $row): array => [
+                        'categoryName' => isset($row['category_name']) ? (string) $row['category_name'] : null,
+                        'total' => (int) $row['total'],
+                    ],
+                    $categoryStmt->fetchAll()
+                ),
+                'byStatus' => array_map(
+                    static fn(array $row): array => [
+                        'label' => (string) $row['label'],
+                        'total' => (int) $row['total'],
+                    ],
+                    $statusStmt->fetchAll()
+                ),
+                'byPriority' => array_map(
+                    static fn(array $row): array => [
+                        'label' => isset($row['label']) ? (string) $row['label'] : null,
+                        'total' => (int) $row['total'],
+                    ],
+                    $priorityStmt->fetchAll()
+                ),
+            ];
+        } catch (PDOException) {
+            error_log('Urban reporting analytics query failed.');
+            throw new RuntimeException('Unable to load urban reporting analytics.');
         }
     }
 

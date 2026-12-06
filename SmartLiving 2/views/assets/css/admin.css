@@ -124,3 +124,927 @@ td.empty{text-align:center;color:var(--muted);padding:30px}
 .incident-priority-review{display:flex;flex-direction:column;gap:4px;min-width:145px}
 .incident-priority-review small{display:block;color:var(--muted);max-width:240px;white-space:normal;line-height:1.4}
 @media(max-width:1100px){.incident-kpis{grid-template-columns:1fr 1fr}}
+
+/* Admin incident details and task management */
+.admin-incident-detail .page-head{max-width:1320px;margin:0 auto 20px}
+.admin-incident-detail .page-head .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}
+.admin-incident-detail .page-head h1{font-size:28px;line-height:1.25;overflow-wrap:anywhere}
+.admin-incident-detail .page-head p:last-child{color:var(--muted);margin-top:5px}
+.admin-incident-detail .block{max-width:1320px;margin:0 auto}
+.admin-incident-detail .incident-detail-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.admin-incident-detail .incident-detail-layout>.alert{grid-column:1/-1;margin:0}
+.admin-incident-detail .incident-detail-layout>.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.admin-incident-detail .incident-detail-layout>.incident-detail{grid-row:auto}
+.admin-incident-detail .incident-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.admin-incident-detail .incident-detail h2{font-size:22px}
+.admin-incident-detail .incident-description{margin:18px 0;color:var(--text);line-height:1.75;overflow-wrap:anywhere}
+.admin-incident-detail .incident-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+.admin-incident-detail .incident-facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.admin-incident-detail .incident-facts dd{margin-top:4px;font-weight:600;overflow-wrap:anywhere}
+.admin-incident-detail .incident-photo{margin:20px 0}
+.admin-incident-detail .incident-photo img{width:min(100%,560px);max-height:420px;object-fit:contain;background:#F1F5F4;border-radius:14px;margin-top:12px}
+.admin-incident-detail .incident-location-block{margin:22px 0}
+.admin-incident-detail .incident-location-block h3{font-size:18px;margin-bottom:6px}
+.admin-incident-detail .incident-location-block .incident-map-note{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.admin-incident-detail .incident-detail-map{height:360px;width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#EAF3F1;z-index:0}
+.admin-incident-detail .incident-directions{margin-top:12px}
+.admin-incident-detail .incident-map-unavailable{padding:16px;border:1px solid var(--line);border-radius:12px;background:#F8FAFC;color:var(--muted)}
+.admin-incident-detail .incident-detail .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.admin-incident-detail .incident-detail .form-actions form{margin:0}
+.admin-incident-detail .incident-detail-layout>aside.card h3{font-size:18px;margin-bottom:8px}
+.admin-incident-detail .incident-detail-layout>aside.card .sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:16px}
+.admin-incident-detail .incident-tasks{grid-column:1/-1}
+.admin-incident-detail .incident-tasks-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.admin-incident-detail .incident-tasks-heading h2{font-size:22px}
+.admin-incident-detail .incident-tasks-heading .sub{color:var(--muted);font-size:13px;margin-top:5px}
+.admin-incident-detail .incident-task-list{display:flex;flex-direction:column;gap:12px}
+.admin-incident-detail .incident-task{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#FBFDFC}
+.admin-incident-detail .incident-task-main{min-width:0}
+.admin-incident-detail .incident-task-main h3{font-size:16px;margin:0 0 8px;overflow-wrap:anywhere}
+.admin-incident-detail .incident-meta{display:flex;gap:12px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.admin-incident-detail .incident-meta span{overflow-wrap:anywhere}
+.admin-incident-detail .incident-task-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.admin-incident-detail .incident-task-actions form{margin:0}
+.admin-incident-detail .btn-sm{padding:7px 12px;font-size:13px}
+.admin-incident-detail .btn-danger{background:var(--red);color:#fff}
+.admin-incident-detail .btn-danger:hover{background:#B91C1C}
+.admin-incident-detail .incident-task-empty{margin:0;padding:16px 0;color:var(--muted)}
+@media(max-width:900px){.admin-incident-detail .incident-detail-layout{grid-template-columns:minmax(0,1fr)}.admin-incident-detail .incident-tasks{grid-column:auto}}
+@media(max-width:760px){
+    body.admin-incident-detail aside.side{width:64px;padding:14px 6px}
+    body.admin-incident-detail .side .brand{justify-content:center;padding:0 0 14px;margin-bottom:10px}
+    body.admin-incident-detail .side .brand>div,body.admin-incident-detail .side .label,body.admin-incident-detail .side .count{display:none}
+    body.admin-incident-detail .side a.item{justify-content:center;padding:12px 0;font-size:0;gap:0}
+    body.admin-incident-detail .side .item.disabled{justify-content:center;padding:12px 0;font-size:0;gap:0}
+    body.admin-incident-detail .side a.item svg{width:20px;height:20px}
+    body.admin-incident-detail .side .item.disabled svg{width:20px;height:20px}
+    body.admin-incident-detail main{margin-left:64px}
+    body.admin-incident-detail .top{height:auto;min-height:64px;padding:10px 12px;gap:8px}
+    body.admin-incident-detail .top .search{width:auto;min-width:0;flex:1;padding:9px}
+    body.admin-incident-detail .top .search input{min-width:0}
+    body.admin-incident-detail .top .right{gap:0}
+    body.admin-incident-detail .top .right>.tag,body.admin-incident-detail .top .me>div:last-child{display:none}
+    body.admin-incident-detail .content{padding:18px 12px 32px}
+    .admin-incident-detail .page-head h1{font-size:23px}
+    .admin-incident-detail .incident-detail-layout>.card{padding:17px}
+    .admin-incident-detail .incident-facts{grid-template-columns:1fr;gap:13px;padding:15px 0}
+    .admin-incident-detail .incident-detail-map{height:300px}
+    .admin-incident-detail .incident-detail-layout>aside.card .btn{width:100%;justify-content:center}
+    .admin-incident-detail .incident-tasks-heading,.admin-incident-detail .incident-task{align-items:flex-start;flex-direction:column}
+    .admin-incident-detail .incident-tasks-heading>.btn{width:100%;justify-content:center}
+    .admin-incident-detail .incident-task-actions{width:100%}
+    .admin-incident-detail .incident-task-actions>.btn,.admin-incident-detail .incident-task-actions form,.admin-incident-detail .incident-task-actions button{flex:1}
+    .admin-incident-detail .incident-task-actions form button{width:100%;justify-content:center}
+    .admin-incident-detail .incident-detail .form-actions>.btn,.admin-incident-detail .incident-detail .form-actions form{flex:1}
+    .admin-incident-detail .incident-detail .form-actions form button{width:100%;justify-content:center}
+}
+/* Internationalization controls and RTL flow */
+.admin-language-switcher select{min-width:108px;padding:7px 28px 7px 9px;border:1px solid #d5dde5;border-radius:8px;background:#fff;color:#152436;font:inherit}
+html[dir="rtl"] aside.side{left:auto;right:0}
+html[dir="rtl"] main{margin-left:0;margin-right:264px}
+html[dir="rtl"] .content,html[dir="rtl"] .ph,html[dir="rtl"] .panel,html[dir="rtl"] .grid-form{text-align:right}
+html[dir="rtl"] th{text-align:right}
+html[dir="rtl"] .filters,html[dir="rtl"] .incident-manage,html[dir="rtl"] .form-actions,html[dir="rtl"] .acts{direction:rtl}
+html[dir="rtl"] .admin-incident-detail .incident-task-actions{direction:rtl}
+@media(max-width:1100px){html[dir="rtl"] main{margin-right:264px}}
+@media(max-width:900px){html[dir="rtl"] main{margin-right:264px}}
+@media(max-width:760px){html[dir="rtl"] body.admin-incident-detail main{margin-left:0;margin-right:64px}}
+
+/* Administrator city incident map */
+.city-map-page{max-width:1500px;margin:0 auto}
+.city-map-panel{min-width:0}
+.city-map-filters{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr)) auto;align-items:end;gap:12px;margin-bottom:20px}
+.city-map-filters .field{min-width:0;margin:0}
+.city-map-filters .field select{width:100%;min-width:0}
+.city-map-filter-actions{display:flex;gap:8px;align-items:center}
+.city-map-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:13px}
+.city-map-summary h2{font-size:19px;color:var(--ink)}
+.city-map-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:13px}
+.city-map-legend strong{color:var(--ink)}
+.city-map-legend span{display:inline-flex;align-items:center;gap:6px}
+.priority-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(15,23,42,.14)}
+.priority-high{background:#DC2626}.priority-medium{background:#D97706}.priority-low{background:#0F766E}.priority-unassigned{background:#64748B}
+.city-incident-map{height:clamp(380px,68vh,680px);width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#EAF3F1;z-index:0}
+.city-map-status,.city-map-empty{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#F8FAFC;color:var(--muted);line-height:1.5}
+.city-map-status[hidden],.city-map-empty[hidden]{display:none}
+.city-map-popup{min-width:210px;color:var(--text);font-family:inherit}
+.city-map-popup h3{margin:0 0 8px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.city-map-popup p{margin:5px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.city-map-popup p strong{color:var(--ink)}
+.city-map-popup-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.city-map-popup .btn-sm{padding:7px 10px;font-size:12px}
+@media(max-width:1000px){.city-map-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.city-map-filter-actions{align-self:end}}
+@media(max-width:760px){
+    body.admin-city-map aside.side{width:64px;padding:14px 6px}
+    body.admin-city-map .side .brand{justify-content:center;padding:0 0 14px;margin-bottom:10px}
+    body.admin-city-map .side .brand>div,body.admin-city-map .side .label,body.admin-city-map .side .count{display:none}
+    body.admin-city-map .side a.item,body.admin-city-map .side .item.disabled{justify-content:center;padding:12px 0;font-size:0;gap:0}
+    body.admin-city-map .side a.item svg,body.admin-city-map .side .item.disabled svg{width:20px;height:20px}
+    body.admin-city-map main{margin-left:64px}
+    body.admin-city-map .top{height:auto;min-height:64px;padding:10px 12px;gap:8px}
+    body.admin-city-map .top .search{display:none}
+    body.admin-city-map .top .right{gap:7px}
+    body.admin-city-map .top .right>.tag,body.admin-city-map .top .me>div:last-child{display:none}
+    body.admin-city-map .content{padding:18px 12px 32px}
+    body.admin-city-map .ph{align-items:flex-start;flex-direction:column}
+    body.admin-city-map .ph h1{font-size:23px}
+    body.admin-city-map .city-map-panel{padding:15px}
+    .city-map-filters{grid-template-columns:minmax(0,1fr)}
+    .city-map-filter-actions{width:100%}
+    .city-map-filter-actions .btn{flex:1;justify-content:center}
+    .city-map-summary{align-items:flex-start;flex-direction:column}
+    .city-incident-map{height:55vh;min-height:340px}
+}
+@media(max-width:760px){html[dir="rtl"] body.admin-city-map main{margin-left:0;margin-right:64px}}
+
+/* Urban Reporting analytics dashboard */
+.analytics-page{max-width:1500px;margin:0 auto}
+.analytics-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.analytics-kpis .kpi{min-width:0;padding:17px;gap:12px}
+.analytics-kpis .kpi .i{width:46px;height:46px}
+.analytics-kpis .kpi b{font-size:24px;overflow-wrap:anywhere}
+.analytics-kpis .kpi small{max-width:230px;color:var(--muted);font-size:11px;line-height:1.35}
+.analytics-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.analytics-chart{min-width:0}
+.analytics-chart h2{font-size:17px;margin-bottom:16px}
+.analytics-chart-list{display:flex;flex-direction:column;gap:11px;list-style:none;padding:0}
+.analytics-chart-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) 42px;align-items:center;gap:12px;min-width:0}
+.analytics-chart-label{min-width:0;color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.analytics-chart-track{display:block;height:10px;border-radius:999px;background:#E7EFED;overflow:hidden}
+.analytics-chart-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#14B8A6,#0F766E)}
+.analytics-chart-row strong{color:var(--ink);font-size:13px;text-align:end}
+.analytics-empty{padding:18px 0;color:var(--muted);font-size:14px}
+@media(max-width:1200px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.analytics-chart-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+    body.admin-analytics aside.side{width:64px;padding:14px 6px}
+    body.admin-analytics .side .brand{justify-content:center;padding:0 0 14px;margin-bottom:10px}
+    body.admin-analytics .side .brand>div,body.admin-analytics .side .label,body.admin-analytics .side .count{display:none}
+    body.admin-analytics .side a.item,body.admin-analytics .side .item.disabled{justify-content:center;padding:12px 0;font-size:0;gap:0}
+    body.admin-analytics .side a.item svg,body.admin-analytics .side .item.disabled svg{width:20px;height:20px}
+    body.admin-analytics main{margin-left:64px}
+    body.admin-analytics .top{height:auto;min-height:64px;padding:10px 12px;gap:8px}
+    body.admin-analytics .top .search{display:none}
+    body.admin-analytics .top .right{gap:7px}
+    body.admin-analytics .top .right>.tag,body.admin-analytics .top .me>div:last-child{display:none}
+    body.admin-analytics .content{padding:18px 12px 32px}
+    body.admin-analytics .ph{align-items:flex-start;flex-direction:column}
+    body.admin-analytics .ph h1{font-size:23px}
+    .analytics-kpis{grid-template-columns:minmax(0,1fr)}
+    .analytics-chart-row{grid-template-columns:minmax(80px,1fr) minmax(70px,1.4fr) 34px;gap:8px}
+}
+@media(max-width:760px){html[dir="rtl"] body.admin-analytics main{margin-left:0;margin-right:64px}}
+
+/* Urban Reporting page refinements */
+.urban-reporting-page.urban-reporting-admin{
+    --ur-border:#e0e9e7;
+    --ur-shadow:0 12px 32px rgba(11,46,43,.07);
+}
+.urban-reporting-page.urban-reporting-admin .ph{
+    padding:22px 24px;
+    border:1px solid var(--ur-border);
+    border-inline-start:4px solid var(--teal);
+    border-radius:16px;
+    background:linear-gradient(120deg,#fff,#f8fcfb);
+    box-shadow:0 6px 20px rgba(11,46,43,.045);
+}
+.urban-reporting-page.urban-reporting-admin .ph h1{
+    font-size:clamp(23px,2.5vw,30px);
+    line-height:1.2;
+    overflow-wrap:anywhere;
+}
+.urban-reporting-page.urban-reporting-admin .ph p:not(.crumb){line-height:1.55}
+.urban-reporting-page.urban-reporting-admin .panel,
+.urban-reporting-page.urban-reporting-admin .kpi{
+    border-color:var(--ur-border);
+    box-shadow:var(--ur-shadow);
+}
+.urban-reporting-page.urban-reporting-admin .panel{border-radius:18px;padding:24px}
+.urban-reporting-page.urban-reporting-admin .kpi{
+    border-radius:16px;
+    transition:transform .18s ease,box-shadow .18s ease;
+}
+.urban-reporting-page.urban-reporting-admin .kpi:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 34px rgba(11,46,43,.1);
+}
+.urban-reporting-page.urban-reporting-admin .incident-admin-panel{padding:0;overflow:hidden}
+.urban-reporting-page.urban-reporting-admin .incident-admin-panel>.hd{
+    padding:22px 24px 18px;
+    margin:0;
+    border-bottom:1px solid var(--ur-border);
+    background:#fbfdfc;
+}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap{padding:0 16px 16px}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap table{min-width:1160px}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap th{
+    position:sticky;
+    top:0;
+    z-index:1;
+    background:#f3f8f6;
+}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap tr:hover td{background:#f6fbf9}
+.urban-reporting-page.urban-reporting-admin .incident-filters input,
+.urban-reporting-page.urban-reporting-admin .incident-filters select{
+    min-height:40px;
+    border-color:#d6e2df;
+}
+.urban-reporting-page.urban-reporting-admin .incident-manage select{min-height:36px}
+.urban-reporting-page.urban-reporting-admin .grid-form:not(.task-form-grid){
+    grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);
+}
+.urban-reporting-page.urban-reporting-admin .task-form-grid{
+    grid-template-columns:minmax(0,1fr);
+    max-width:900px;
+}
+.urban-reporting-page.urban-reporting-admin .grid-form>.panel{min-width:0}
+.urban-reporting-page.urban-reporting-admin .grid-form .field{gap:8px}
+.urban-reporting-page.urban-reporting-admin .grid-form .field input,
+.urban-reporting-page.urban-reporting-admin .grid-form .field select,
+.urban-reporting-page.urban-reporting-admin .grid-form .field textarea{
+    min-height:44px;
+    border-color:#d3dfdc;
+    border-radius:11px;
+    background:#fcfefd;
+}
+.urban-reporting-page.urban-reporting-admin .grid-form .field textarea{min-height:120px}
+.urban-reporting-page.urban-reporting-admin .grid-form .field input:focus,
+.urban-reporting-page.urban-reporting-admin .grid-form .field select:focus,
+.urban-reporting-page.urban-reporting-admin .grid-form .field textarea:focus{
+    outline:3px solid rgba(15,118,110,.12);
+}
+.urban-reporting-page.urban-reporting-admin .page-head{
+    margin-bottom:18px;
+    padding:24px;
+    border:1px solid var(--ur-border);
+    border-radius:16px;
+    background:linear-gradient(120deg,#fff,#f8fcfb);
+    box-shadow:0 6px 20px rgba(11,46,43,.045);
+}
+.urban-reporting-page.urban-reporting-admin .page-head h1{
+    font-size:clamp(23px,2.5vw,30px);
+    line-height:1.2;
+}
+.urban-reporting-page.urban-reporting-admin .page-head p:last-child{color:var(--muted)}
+.urban-reporting-page.urban-reporting-admin .incident-detail-layout>.card{
+    border-color:var(--ur-border);
+    border-radius:18px;
+    box-shadow:var(--ur-shadow);
+}
+.urban-reporting-page.urban-reporting-admin .incident-facts>div{
+    padding:12px;
+    border:1px solid var(--ur-border);
+    border-radius:12px;
+    background:#fbfdfc;
+}
+.urban-reporting-page.urban-reporting-admin .incident-location-block{
+    padding:18px;
+    border:1px solid var(--ur-border);
+    border-radius:16px;
+    background:#f8fbfa;
+}
+.urban-reporting-page.urban-reporting-admin .incident-detail-map{
+    min-height:340px;
+    border-color:#cbd9d6;
+    border-radius:16px;
+}
+.urban-reporting-page.urban-reporting-admin .incident-tasks-heading{align-items:center}
+.urban-reporting-page.urban-reporting-admin .incident-task{
+    border-color:var(--ur-border);
+    border-radius:14px;
+    transition:border-color .18s ease,background .18s ease;
+}
+.urban-reporting-page.urban-reporting-admin .incident-task:hover{
+    border-color:#a9d2c9;
+    background:#f7fbf9;
+}
+.urban-reporting-page.urban-reporting-admin .urban-reporting-table-wrap{
+    max-width:100%;
+    overflow-x:auto;
+}
+.urban-reporting-page.urban-reporting-admin .urban-reporting-table-wrap table{min-width:620px}
+.urban-reporting-page.urban-reporting-admin .urban-reporting-table-wrap th{white-space:nowrap}
+.urban-reporting-page.urban-reporting-admin .city-map-page,
+.urban-reporting-page.urban-reporting-admin .analytics-page{max-width:1560px}
+.urban-reporting-page.urban-reporting-admin .city-map-panel{padding:24px}
+.urban-reporting-page.urban-reporting-admin .city-map-filters{
+    padding:18px;
+    border:1px solid var(--ur-border);
+    border-radius:15px;
+    background:#f8fbfa;
+}
+.urban-reporting-page.urban-reporting-admin .city-incident-map{
+    min-height:400px;
+    border-color:#cbd9d6;
+    border-radius:18px;
+    box-shadow:0 10px 28px rgba(11,46,43,.09);
+}
+.urban-reporting-page.urban-reporting-admin .city-map-legend{
+    padding:12px 14px;
+    border:1px solid var(--ur-border);
+    border-radius:12px;
+    background:#fbfdfc;
+}
+.urban-reporting-page.urban-reporting-admin .analytics-kpis{gap:16px}
+.urban-reporting-page.urban-reporting-admin .analytics-kpis .kpi{min-height:112px}
+.urban-reporting-page.urban-reporting-admin .analytics-chart{
+    padding:24px;
+    border-radius:18px;
+    box-shadow:var(--ur-shadow);
+}
+.urban-reporting-page.urban-reporting-admin .analytics-chart-track{height:12px}
+.urban-reporting-page.urban-reporting-admin .analytics-chart-track i{
+    background:linear-gradient(90deg,#2dd4bf,#0f766e);
+}
+.urban-reporting-page.urban-reporting-admin :is(a,button,select,input,textarea):focus-visible{
+    outline:3px solid rgba(15,118,110,.3);
+    outline-offset:2px;
+}
+@media(max-width:1000px){
+    .urban-reporting-page.urban-reporting-admin .incident-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .urban-reporting-page.urban-reporting-admin .incident-filters{width:100%}
+    .urban-reporting-page.urban-reporting-admin .incident-filters input{flex:1 1 220px}
+    .urban-reporting-page.urban-reporting-admin .grid-form:not(.task-form-grid){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+    .urban-reporting-page.urban-reporting-admin .ph{align-items:flex-start;padding:18px;flex-direction:column}
+    .urban-reporting-page.urban-reporting-admin .ph>.btn{width:100%;justify-content:center}
+    .urban-reporting-page.urban-reporting-admin .panel{padding:17px}
+    .urban-reporting-page.urban-reporting-admin .incident-admin-panel{padding:0}
+    .urban-reporting-page.urban-reporting-admin .incident-admin-panel>.hd{padding:17px}
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap{padding-inline:10px}
+    .urban-reporting-page.urban-reporting-admin .incident-filters{display:grid;grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .incident-filters input{min-width:0}
+    .urban-reporting-page.urban-reporting-admin .city-map-panel{padding:15px}
+    .urban-reporting-page.urban-reporting-admin .city-map-filters{padding:14px}
+    .urban-reporting-page.urban-reporting-admin .city-incident-map{height:55vh;min-height:340px}
+    .urban-reporting-page.urban-reporting-admin .city-map-filter-actions .btn{min-width:0}
+    .urban-reporting-page.urban-reporting-admin .analytics-kpis{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .analytics-chart{padding:18px}
+    .urban-reporting-page.urban-reporting-admin .form-actions{flex-wrap:wrap}
+    .urban-reporting-page.urban-reporting-admin .form-actions>.btn{flex:1;justify-content:center}
+    .urban-reporting-page.urban-reporting-admin .page-head{padding:18px}
+    .urban-reporting-page.urban-reporting-admin .incident-detail-map{min-height:300px}
+    .urban-reporting-page.urban-reporting-admin .incident-tasks-heading{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+    .urban-reporting-page.urban-reporting-admin *,
+    .urban-reporting-page.urban-reporting-admin *::before,
+    .urban-reporting-page.urban-reporting-admin *::after{transition:none!important}
+}
+
+/* Urban Reporting redesigned components */
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading{
+    position:relative;
+    overflow:hidden;
+    align-items:center;
+    min-height:132px;
+    padding:25px 28px;
+    border:0;
+    border-radius:20px;
+    background:
+        radial-gradient(circle at 88% 20%,rgba(94,234,212,.23),transparent 25%),
+        linear-gradient(115deg,#0b2e2b 0%,#0f4e53 68%,#0f766e 100%);
+    box-shadow:0 16px 38px rgba(11,46,43,.2);
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading h1{color:#fff;font-size:clamp(25px,3vw,34px)}
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading p:not(.crumb){color:#c6e7e2}
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading .crumb{color:#91d1c7}
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading>.btn{
+    position:relative;
+    z-index:1;
+    border-color:rgba(255,255,255,.3);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    backdrop-filter:blur(8px);
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-heading>.btn:hover{background:rgba(255,255,255,.22)}
+.urban-reporting-page.urban-reporting-admin .ur-management-kpi{
+    position:relative;
+    overflow:hidden;
+    min-height:104px;
+    border:1px solid #dfeae8;
+    background:linear-gradient(145deg,#fff,#f8fbfa);
+}
+.urban-reporting-page.urban-reporting-admin .ur-management-kpi::after,
+.urban-reporting-page.urban-reporting-admin .ur-metric-card::after{
+    content:"";
+    position:absolute;
+    inset-block:0;
+    inset-inline-end:0;
+    width:5px;
+    background:linear-gradient(180deg,#2dd4bf,#2563eb);
+}
+.urban-reporting-page.urban-reporting-admin .ur-management-kpi .i{border-radius:16px}
+.urban-reporting-page.urban-reporting-admin .ur-management-panel{
+    border-radius:20px;
+    box-shadow:0 18px 42px rgba(11,46,43,.08);
+}
+.urban-reporting-page.urban-reporting-admin .ur-management-panel>.hd{
+    align-items:flex-start;
+}
+.urban-reporting-page.urban-reporting-admin .ur-management-panel>.hd h3{
+    font-size:21px;
+    letter-spacing:-.02em;
+}
+.urban-reporting-page.urban-reporting-admin .ur-management-panel>.hd .sub{margin-top:5px!important}
+.urban-reporting-page.urban-reporting-admin .incident-filters{
+    padding:12px;
+    border:1px solid #e1ebe9;
+    border-radius:14px;
+    background:#f6faf9;
+}
+.urban-reporting-page.urban-reporting-admin .incident-filters input,
+.urban-reporting-page.urban-reporting-admin .incident-filters select{
+    min-height:42px;
+    border-color:#cfddda;
+    border-radius:10px;
+}
+.urban-reporting-page.urban-reporting-admin .incident-filters .btn{min-height:40px}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap{
+    max-height:min(70vh,780px);
+    overflow:auto;
+    scrollbar-color:#a9c5c0 #eff5f4;
+    scrollbar-width:thin;
+}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap table{min-width:1180px}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap th{
+    padding-block:14px;
+    color:#496166;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap td{padding-block:15px}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:nth-child(even) td{background:#fbfdfc}
+.urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:hover td{background:#eff8f5}
+.urban-reporting-page.urban-reporting-admin .ur-table-mobile-label{display:none}
+.urban-reporting-page.urban-reporting-admin .ur-cell-value{min-width:0;overflow-wrap:anywhere}
+.urban-reporting-page.urban-reporting-admin .incident-report-link b{color:#15373a;font-size:13px}
+.urban-reporting-page.urban-reporting-admin .incident-report-link small{font-weight:700}
+.urban-reporting-page.urban-reporting-admin .ur-priority-badge,
+.urban-reporting-page.urban-reporting-admin .ur-priority-suggestion{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 8px;
+    border:1px solid transparent;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    line-height:1.35;
+}
+.urban-reporting-page.urban-reporting-admin .ur-priority-high{background:#fff0ee;border-color:#ffd2cb;color:#a93222}
+.urban-reporting-page.urban-reporting-admin .ur-priority-medium{background:#fff7e7;border-color:#f5dfb3;color:#8c5b05}
+.urban-reporting-page.urban-reporting-admin .ur-priority-low{background:#e8f7f0;border-color:#c5e8d6;color:#146b4a}
+.urban-reporting-page.urban-reporting-admin .ur-priority-unassigned{background:#edf1f4;border-color:#dbe2e7;color:#52636d}
+.urban-reporting-page.urban-reporting-admin .incident-priority-review{align-items:flex-start}
+.urban-reporting-page.urban-reporting-admin .incident-priority-review>span{white-space:normal}
+.urban-reporting-page.urban-reporting-admin .incident-priority-review small{line-height:1.5}
+.urban-reporting-page.urban-reporting-admin .incident-manage{
+    min-width:330px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+}
+.urban-reporting-page.urban-reporting-admin .incident-manage form{flex-wrap:wrap}
+.urban-reporting-page.urban-reporting-admin .incident-manage select{max-width:118px}
+.urban-reporting-page.urban-reporting-admin .ur-empty-row td{padding:34px;text-align:center}
+.urban-reporting-page.urban-reporting-admin .ur-city-map-layout{
+    display:grid;
+    grid-template-columns:minmax(265px,320px) minmax(0,1fr);
+    gap:20px;
+    align-items:stretch;
+}
+.urban-reporting-page.urban-reporting-admin .ur-map-sidebar{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    min-width:0;
+}
+.urban-reporting-page.urban-reporting-admin .city-map-filters{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    margin:0;
+    padding:18px;
+    border:1px solid #dce8e5;
+    border-radius:18px;
+    background:linear-gradient(145deg,#f8fcfb,#eff7f5);
+}
+.urban-reporting-page.urban-reporting-admin .city-map-filters .field{margin:0}
+.urban-reporting-page.urban-reporting-admin .city-map-filters .field select{min-height:42px;border-radius:10px}
+.urban-reporting-page.urban-reporting-admin .city-map-filter-actions .btn{justify-content:center;flex:1}
+.urban-reporting-page.urban-reporting-admin .city-map-summary{
+    display:block;
+    margin:0;
+    padding:17px 18px;
+    border:1px solid #dce8e5;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 8px 20px rgba(11,46,43,.05);
+}
+.urban-reporting-page.urban-reporting-admin .city-map-summary h2{margin-bottom:5px;font-size:17px}
+.urban-reporting-page.urban-reporting-admin .city-map-summary span{font-weight:700;color:#0f766e}
+.urban-reporting-page.urban-reporting-admin .city-map-legend{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 8px;
+    margin:0;
+    padding:17px 18px;
+    border:1px solid #dce8e5;
+    border-radius:16px;
+    background:#fff;
+}
+.urban-reporting-page.urban-reporting-admin .city-map-legend strong{grid-column:1/-1}
+.urban-reporting-page.urban-reporting-admin .city-map-legend span{font-size:12px}
+.urban-reporting-page.urban-reporting-admin .city-map-legend .priority-dot{width:12px;height:12px}
+.urban-reporting-page.urban-reporting-admin .ur-map-canvas{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:100%;
+    padding:10px;
+    border:1px solid #dce8e5;
+    border-radius:20px;
+    background:#e9f1ef;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 14px 34px rgba(11,46,43,.1);
+}
+.urban-reporting-page.urban-reporting-admin .ur-map-canvas .city-incident-map{
+    flex:1;
+    height:clamp(520px,72vh,820px);
+    min-height:480px;
+    border:0;
+    border-radius:14px;
+}
+.urban-reporting-page.urban-reporting-admin .city-map-popup{
+    min-width:230px;
+    padding:4px;
+}
+.urban-reporting-page.urban-reporting-admin .city-map-popup h3{font-size:16px;color:#12383a}
+.urban-reporting-page.urban-reporting-admin .city-map-popup p{font-size:12px;line-height:1.55}
+.urban-reporting-page.urban-reporting-admin .city-map-popup-actions .btn{box-shadow:none}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card{
+    position:relative;
+    overflow:hidden;
+    min-height:132px;
+    align-items:flex-start;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:15px;
+    padding:19px;
+    border:1px solid #dce9e6;
+    border-radius:18px;
+    background:linear-gradient(145deg,#fff,#f6fbf9);
+    box-shadow:0 10px 24px rgba(11,46,43,.065);
+}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card .i{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card>div:last-child{width:100%}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card b{font-size:29px;letter-spacing:-.04em}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card span{font-size:12px;font-weight:700}
+.urban-reporting-page.urban-reporting-admin .ur-metric-card small{max-width:none}
+.urban-reporting-page.urban-reporting-admin .ur-metric-total{background:linear-gradient(145deg,#e7faf5,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-pending{background:linear-gradient(145deg,#fff6e8,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-progress{background:linear-gradient(145deg,#edf4ff,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-resolved{background:linear-gradient(145deg,#eaf8ef,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-rate{background:linear-gradient(145deg,#f4efff,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-users{background:linear-gradient(145deg,#edf5ff,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-active{background:linear-gradient(145deg,#fff7e8,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-metric-overdue{background:linear-gradient(145deg,#fff0ee,#fff)}
+.urban-reporting-page.urban-reporting-admin .ur-analytics-chart{
+    position:relative;
+    overflow:hidden;
+    min-height:280px;
+    border:1px solid #dce8e5;
+    border-radius:20px;
+    background:linear-gradient(150deg,#fff,#f9fcfb);
+}
+.urban-reporting-page.urban-reporting-admin .ur-analytics-chart::before{
+    content:"";
+    position:absolute;
+    inset-block-start:0;
+    inset-inline:0;
+    height:4px;
+    background:linear-gradient(90deg,#14b8a6,#2563eb);
+}
+.urban-reporting-page.urban-reporting-admin .ur-chart-category::before{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.urban-reporting-page.urban-reporting-admin .ur-chart-status::before{background:linear-gradient(90deg,#2563eb,#14b8a6)}
+.urban-reporting-page.urban-reporting-admin .ur-chart-priority::before{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.urban-reporting-page.urban-reporting-admin .ur-analytics-chart h2{font-size:19px;margin-bottom:22px}
+.urban-reporting-page.urban-reporting-admin .analytics-chart-row{grid-template-columns:minmax(100px,1fr) minmax(100px,2fr) 44px}
+.urban-reporting-page.urban-reporting-admin .analytics-chart-track{height:13px;background:#e8f0ee}
+.urban-reporting-page.urban-reporting-admin .analytics-chart-track i{border-radius:999px}
+.urban-reporting-page.urban-reporting-admin .ur-category-admin-panel{padding:22px}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+    gap:16px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-card{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    min-width:0;
+    padding:20px;
+    border:1px solid #dce8e5;
+    border-radius:18px;
+    background:linear-gradient(150deg,#fff,#f7fbfa);
+    box-shadow:0 9px 22px rgba(11,46,43,.06);
+    transition:transform .18s ease,box-shadow .18s ease;
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 16px 30px rgba(11,46,43,.1);
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-card-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-category-reference{
+    display:block;
+    margin-bottom:5px;
+    color:#6b8083;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-card h2{
+    font-size:19px;
+    overflow-wrap:anywhere;
+}
+.urban-reporting-page.urban-reporting-admin .ur-admin-category-description{
+    min-height:3.5em;
+    color:#63777a;
+    font-size:13px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+.urban-reporting-page.urban-reporting-admin .ur-category-actions{
+    margin-top:auto;
+    padding-top:12px;
+    border-top:1px solid #e3ecea;
+}
+.urban-reporting-page.urban-reporting-admin .ur-category-empty{padding:34px}
+.urban-reporting-page.urban-reporting-admin .ur-category-form-grid{align-items:stretch}
+.urban-reporting-page.urban-reporting-admin .ur-category-edit-panel,
+.urban-reporting-page.urban-reporting-admin .ur-category-state-panel,
+.urban-reporting-page.urban-reporting-admin .ur-task-form-panel{
+    border:1px solid #dce8e5;
+    border-radius:20px;
+    box-shadow:0 14px 34px rgba(11,46,43,.08);
+}
+.urban-reporting-page.urban-reporting-admin .ur-category-edit-panel>h3,
+.urban-reporting-page.urban-reporting-admin .ur-task-form-panel>h3{font-size:22px}
+.urban-reporting-page.urban-reporting-admin .ur-category-state-panel{
+    background:linear-gradient(145deg,#f1faf7,#fff 75%);
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-form-panel{max-width:880px}
+.urban-reporting-page.urban-reporting-admin .ur-task-form-panel form{display:grid;gap:6px}
+.urban-reporting-page.urban-reporting-admin .ur-task-form-panel .form-actions{
+    margin-top:12px;
+    padding-top:18px;
+    border-top:1px solid #e1ebe9;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-body{
+    padding:28px;
+    border-radius:20px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-body .incident-title-row{
+    padding-bottom:16px;
+    border-bottom:1px solid #e1ebe9;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-manage{
+    border-inline-start:4px solid #0f766e;
+    background:linear-gradient(155deg,#fff,#f4faf8);
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-manage button{width:100%;justify-content:center}
+.urban-reporting-page.urban-reporting-admin .ur-detail-tasks{background:#fbfdfc}
+.urban-reporting-page.urban-reporting-admin :is(a,button,select,input,textarea):focus-visible{
+    outline:3px solid rgba(15,118,110,.3);
+    outline-offset:2px;
+}
+@media(max-width:1100px){
+    .urban-reporting-page.urban-reporting-admin .ur-city-map-layout{grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:14px}
+    .urban-reporting-page.urban-reporting-admin .ur-map-canvas .city-incident-map{height:65vh;min-height:440px}
+    .urban-reporting-page.urban-reporting-admin .analytics-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:900px){
+    .urban-reporting-page.urban-reporting-admin .ur-city-map-layout{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .ur-map-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .urban-reporting-page.urban-reporting-admin .city-map-filters{grid-row:span 2}
+    .urban-reporting-page.urban-reporting-admin .ur-map-canvas .city-incident-map{height:58vh;min-height:400px}
+}
+@media(max-width:760px){
+    .urban-reporting-page.urban-reporting-admin .ur-admin-heading{align-items:flex-start;min-height:0;padding:22px;gap:16px}
+    .urban-reporting-page.urban-reporting-admin .ur-admin-heading>.btn{width:100%;justify-content:center}
+    .urban-reporting-page.urban-reporting-admin .ur-management-panel>.hd{padding:18px;flex-direction:column}
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap{max-height:none;overflow:visible;padding:0 12px 14px}
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap table{
+        display:block;
+        width:100%;
+        min-width:0;
+    }
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap thead{
+        position:absolute;
+        width:1px;
+        height:1px;
+        padding:0;
+        margin:-1px;
+        overflow:hidden;
+        clip:rect(0,0,0,0);
+        white-space:nowrap;
+        border:0;
+    }
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody,
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tr,
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap td{display:block;width:100%}
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:not(.ur-empty-row){
+        margin-top:12px;
+        padding:6px 12px;
+        border:1px solid #dce8e5;
+        border-radius:16px;
+        background:#fff;
+        box-shadow:0 8px 18px rgba(11,46,43,.06);
+    }
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:not(.ur-empty-row) td{
+        display:grid;
+        grid-template-columns:minmax(95px,.75fr) minmax(0,1.4fr);
+        gap:10px;
+        padding:10px 2px;
+        border-bottom:1px solid #edf2f1;
+        background:transparent!important;
+        white-space:normal;
+        overflow-wrap:anywhere;
+    }
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:not(.ur-empty-row) td:last-child{border-bottom:0}
+    .urban-reporting-page.urban-reporting-admin .ur-table-mobile-label{
+        display:block;
+        color:#63777a;
+        font-size:10px;
+        font-weight:800;
+        letter-spacing:.06em;
+        text-transform:uppercase;
+    }
+    .urban-reporting-page.urban-reporting-admin .ur-cell-value{min-width:0}
+    .urban-reporting-page.urban-reporting-admin .incident-manage{
+        min-width:0;
+        display:grid;
+        grid-template-columns:36px minmax(0,1fr);
+        align-items:center;
+    }
+    .urban-reporting-page.urban-reporting-admin .incident-manage form{min-width:0}
+    .urban-reporting-page.urban-reporting-admin .incident-manage select{max-width:none;flex:1}
+    .urban-reporting-page.urban-reporting-admin .ur-map-sidebar{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .city-map-filters{grid-row:auto}
+    .urban-reporting-page.urban-reporting-admin .city-map-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .urban-reporting-page.urban-reporting-admin .ur-map-canvas{padding:6px}
+    .urban-reporting-page.urban-reporting-admin .ur-map-canvas .city-incident-map{height:58vh;min-height:360px}
+    .urban-reporting-page.urban-reporting-admin .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .urban-reporting-page.urban-reporting-admin .ur-metric-card{min-height:120px;padding:15px}
+    .urban-reporting-page.urban-reporting-admin .ur-metric-card b{font-size:25px}
+    .urban-reporting-page.urban-reporting-admin .ur-category-admin-panel{padding:16px}
+    .urban-reporting-page.urban-reporting-admin .ur-detail-body{padding:18px}
+}
+@media(max-width:520px){
+    .urban-reporting-page.urban-reporting-admin .ur-admin-heading{padding:18px}
+    .urban-reporting-page.urban-reporting-admin .incident-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .urban-reporting-page.urban-reporting-admin .ur-management-kpi{min-height:88px;padding:13px;gap:10px}
+    .urban-reporting-page.urban-reporting-admin .incident-kpis .i{width:38px;height:38px}
+    .urban-reporting-page.urban-reporting-admin .incident-kpis .kpi b{font-size:20px}
+    .urban-reporting-page.urban-reporting-admin .incident-kpis .kpi span{font-size:11px}
+    .urban-reporting-page.urban-reporting-admin .incident-table-wrap tbody tr:not(.ur-empty-row) td{grid-template-columns:minmax(78px,.65fr) minmax(0,1.35fr);gap:7px}
+    .urban-reporting-page.urban-reporting-admin .incident-manage form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .urban-reporting-page.urban-reporting-admin .incident-manage form button{grid-column:1/-1}
+    .urban-reporting-page.urban-reporting-admin .analytics-kpis{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .analytics-chart-row{grid-template-columns:minmax(75px,1fr) minmax(60px,1.3fr) 30px;gap:7px}
+    .urban-reporting-page.urban-reporting-admin .ur-admin-category-card{padding:17px}
+    .urban-reporting-page.urban-reporting-admin .incident-task-actions{flex-wrap:wrap}
+}
+
+/* Urban Reporting page workspaces */
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero{
+    min-height:0;
+    background:
+        radial-gradient(ellipse at 86% 12%,rgba(94,234,212,.22),transparent 25%),
+        linear-gradient(118deg,#092b31,#0f4e53 68%,#0f766e);
+    border:0;
+    color:#fff;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero .crumbs{color:#9ed8cf}
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero h1{color:#fff;font-size:clamp(25px,3vw,34px)}
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero .container>p:last-of-type{color:#c6e7e2}
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero-badges{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:14px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero-badges .tag,
+.urban-reporting-page.urban-reporting-admin .ur-detail-hero-badges .ur-priority-badge{
+    padding:7px 12px;
+    border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:12px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-layout{
+    grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);
+    gap:18px;
+}
+.urban-reporting-page.urban-reporting-admin .ur-detail-layout>.ur-detail-body{grid-row:span 2}
+.urban-reporting-page.urban-reporting-admin .ur-detail-tasks{grid-column:1/-1}
+.urban-reporting-page.urban-reporting-admin .ur-task-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.45fr) minmax(270px,.75fr);
+    gap:18px;
+    align-items:start;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-layout .task-form-grid{
+    display:block;
+    max-width:none;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context{
+    position:sticky;
+    top:90px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-width:0;
+    padding:24px;
+    border:1px solid #d5e7e2;
+    border-radius:20px;
+    background:
+        radial-gradient(circle at 95% 5%,rgba(94,234,212,.22),transparent 32%),
+        linear-gradient(150deg,#f0faf7,#fff 68%);
+    box-shadow:0 14px 34px rgba(11,46,43,.08);
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context-icon{
+    display:grid;
+    place-items:center;
+    width:48px;
+    height:48px;
+    border:1px solid #c5e2dc;
+    border-radius:16px;
+    background:#e2f6f1;
+    color:#0e766d;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context h2{
+    font-size:21px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context>p:not(.ur-category-reference){color:#647b7d;font-size:13px}
+.urban-reporting-page.urban-reporting-admin .ur-task-context dl{
+    display:grid;
+    gap:10px;
+    margin:6px 0;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context dl>div{
+    padding:11px 12px;
+    border:1px solid #dfeae7;
+    border-radius:12px;
+    background:rgba(255,255,255,.78);
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context dt{
+    color:#6b8083;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+}
+.urban-reporting-page.urban-reporting-admin .ur-task-context dd{margin-top:3px;color:#173b3d;font-weight:700}
+.urban-reporting-page.urban-reporting-admin .ur-task-context .btn{justify-content:center}
+@media(max-width:1000px){
+    .urban-reporting-page.urban-reporting-admin .ur-detail-layout{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .ur-detail-layout>.ur-detail-body{grid-row:auto}
+    .urban-reporting-page.urban-reporting-admin .ur-detail-tasks{grid-column:auto}
+    .urban-reporting-page.urban-reporting-admin .ur-task-layout{grid-template-columns:minmax(0,1fr)}
+    .urban-reporting-page.urban-reporting-admin .ur-task-context{position:static;order:-1}
+}
+@media(max-width:760px){
+    body.admin-urban-reporting aside.side{width:64px;padding:14px 6px}
+    body.admin-urban-reporting .side .brand{justify-content:center;padding:0 0 14px;margin-bottom:10px}
+    body.admin-urban-reporting .side .brand>div,
+    body.admin-urban-reporting .side .label,
+    body.admin-urban-reporting .side .count{display:none}
+    body.admin-urban-reporting .side a.item,
+    body.admin-urban-reporting .side .item.disabled{justify-content:center;padding:12px 0;font-size:0;gap:0}
+    body.admin-urban-reporting .side a.item svg,
+    body.admin-urban-reporting .side .item.disabled svg{width:20px;height:20px}
+    body.admin-urban-reporting main{margin-left:64px}
+    body.admin-urban-reporting .top{height:auto;min-height:64px;padding:10px 12px;gap:8px}
+    body.admin-urban-reporting .top .search{display:none}
+    body.admin-urban-reporting .top .right{gap:7px}
+    body.admin-urban-reporting .top .right>.tag,
+    body.admin-urban-reporting .top .me>div:last-child{display:none}
+    body.admin-urban-reporting .content{padding:18px 12px 32px}
+    .urban-reporting-page.urban-reporting-admin .ur-task-context{padding:18px}
+}
+@media(max-width:760px){
+    html[dir="rtl"] body.admin-urban-reporting main{margin-left:0;margin-right:64px}
+}

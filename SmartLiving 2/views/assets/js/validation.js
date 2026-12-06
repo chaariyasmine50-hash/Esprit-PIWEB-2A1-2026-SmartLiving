@@ -12,49 +12,61 @@
 (function () {
     'use strict';
 
+    function message(key, values) {
+        return window.SmartLivingI18n
+            ? window.SmartLivingI18n.translate(key, values)
+            : key;
+    }
+
     var RULES = {
         required: function (v) {
-            return v.trim() !== '' || 'This field is required.';
+            return v.trim() !== '' || message('This field is required.');
         },
         email: function (v) {
-            return v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Please enter a valid email address.';
+            return v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || message('Please enter a valid email address.');
         },
         name: function (v) {
-            return v === '' || /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'\-]{1,49}$/.test(v.trim()) || 'Only letters, 2 to 50 characters.';
+            return v === '' || /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s'\-]{1,49}$/.test(v.trim()) || message('Only letters, 2 to 50 characters.');
         },
         username: function (v) {
-            return v === '' || /^[a-zA-Z0-9_\-]{3,50}$/.test(v.trim()) || '3 to 50 characters: letters, digits, _ or -.';
+            return v === '' || /^[a-zA-Z0-9_\-]{3,50}$/.test(v.trim()) || message('3 to 50 characters: letters, digits, _ or -.');
         },
         password: function (v) {
             if (v === '') { return true; }
-            if (v.length < 8) { return 'At least 8 characters.'; }
-            return (/[A-Za-z]/.test(v) && /[0-9]/.test(v)) || 'Use at least one letter and one digit.';
+            if (v.length < 8) { return message('At least 8 characters.'); }
+            return (/[A-Za-z]/.test(v) && /[0-9]/.test(v)) || message('Use at least one letter and one digit.');
         },
         int: function (v) {
-            return v === '' || /^\d{1,7}$/.test(v.trim()) || 'Please enter a positive whole number.';
+            return v === '' || /^\d{1,7}$/.test(v.trim()) || message('Please enter a positive whole number.');
         },
         min: function (v, n) {
-            return v === '' || v.trim().length >= parseInt(n, 10) || 'At least ' + n + ' characters.';
+            return v === '' || v.trim().length >= parseInt(n, 10) || message('At least :count characters.', { count: n });
         },
         max: function (v, n) {
-            return v.trim().length <= parseInt(n, 10) || 'At most ' + n + ' characters.';
+            return v.trim().length <= parseInt(n, 10) || message('At most :count characters.', { count: n });
         },
         active: function (v) {
-            return v === '0' || v === '1' || 'Choose a valid category status.';
+            return v === '0' || v === '1' || message('Choose a valid category status.');
+        },
+        taskstatus: function (v) {
+            return ['TODO', 'IN_PROGRESS', 'DONE'].indexOf(v) !== -1 || message('Choose a valid task status.');
+        },
+        datetime: function (v) {
+            return v === '' || !Number.isNaN(Date.parse(v)) || message('Enter a valid due date.');
         },
         latitude: function (v, unused, form) {
             if (v.trim() === '') { return true; }
             var n = Number(v);
             var longitude = form.querySelector('[name="longitude"]');
-            if (longitude && longitude.value.trim() === '') { return 'Enter both latitude and longitude.'; }
-            return Number.isFinite(n) && n >= -90 && n <= 90 || 'Latitude must be between -90 and 90.';
+            if (longitude && longitude.value.trim() === '') { return message('Enter both latitude and longitude.'); }
+            return Number.isFinite(n) && n >= -90 && n <= 90 || message('Latitude must be between -90 and 90.');
         },
         longitude: function (v, unused, form) {
             if (v.trim() === '') { return true; }
             var n = Number(v);
             var latitude = form.querySelector('[name="latitude"]');
-            if (latitude && latitude.value.trim() === '') { return 'Enter both latitude and longitude.'; }
-            return Number.isFinite(n) && n >= -180 && n <= 180 || 'Longitude must be between -180 and 180.';
+            if (latitude && latitude.value.trim() === '') { return message('Enter both latitude and longitude.'); }
+            return Number.isFinite(n) && n >= -180 && n <= 180 || message('Longitude must be between -180 and 180.');
         },
         image: function (v, unused, form) {
             var input = form.querySelector('[name="photo"]');
@@ -62,11 +74,11 @@
             var file = input.files[0];
             var allowed = ['image/jpeg', 'image/png', 'image/webp'];
             return (allowed.indexOf(file.type) !== -1 && file.size <= 3 * 1024 * 1024)
-                || 'Choose a JPG, PNG, or WEBP image up to 3 MB.';
+                || message('Choose a JPG, PNG, or WEBP image up to 3 MB.');
         },
         match: function (v, other, form) {
             var o = form.querySelector('[name="' + other + '"]');
-            return !o || v === o.value || 'The two values do not match.';
+            return !o || v === o.value || message('The two values do not match.');
         }
     };
 
@@ -143,5 +155,14 @@
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('form[data-validate]').forEach(setupForm);
         document.querySelectorAll('form[data-confirm]').forEach(setupConfirm);
+    });
+
+    document.addEventListener('smartliving:localechange', function () {
+        document.querySelectorAll('input.invalid, select.invalid, textarea.invalid').forEach(function (input) {
+            var form = input.closest('form');
+            if (form) {
+                validateInput(input, form);
+            }
+        });
     });
 })();

@@ -15,9 +15,24 @@ class Incident
     private int $userId = 0;
     private ?int $categoryId = null;
 
-    public function __construct()
+      public function __construct()
     {
     }
+
+    // public function __construct(?int $id = null, string $title, ?string $description, ?string $photo, ?float $latitude, ?float $longitude, ?string $location, string $status = 'SUBMITTED', ?string $priority = null, string $createdAt = '', int $userId = 0, ?int $categoryId = null)
+    // {
+    //     $this->title = $title;
+    //     $this->description = $description;
+    //     $this->photo = $photo;
+    //     $this->latitude = $latitude;
+    //     $this->longitude = $longitude;
+    //     $this->location = $location;
+    //     $this->status = $status;
+    //     $this->priority = $priority;
+    //     $this->createdAt = $createdAt;
+    //     $this->userId = $userId;
+    //     $this->categoryId = $categoryId;
+    // }
 
     public function getId(): int
     {

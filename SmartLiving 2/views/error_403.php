@@ -8,9 +8,9 @@ ob_start();
 ?>
 <section class="block"><div class="container narrow center">
     <div class="err-code">403</div>
-    <h1>Access denied</h1>
-    <p class="muted">You do not have the required permissions to access this page.</p>
-    <a href="index.php" class="btn btn-primary" style="margin-top:20px">Back to my space</a>
+    <h1><?= i18n_text('Access denied') ?></h1>
+    <p class="muted"><?= i18n_text('You do not have the required permissions to access this page.') ?></p>
+    <a href="index.php" class="btn btn-primary" style="margin-top:20px"><?= i18n_text('Back to my space') ?></a>
 </div></section>
 <?php
 $content = ob_get_clean();
