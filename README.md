@@ -68,14 +68,14 @@ SmartLiving/
 ├── controllers/
 │   ├── AuthController.php    # register, login, logout, sessions, roles, CSRF
 │   ├── UserController.php    # user CRUD + profile
-│   ├── ComplaintController.php  # complaints: create, edit, rate, admin status/priority
-│   └── ResponseController.php   # conversation: admin answers (final), citizen replies
+│   ├── GreenEventController.php          # green events CRUD + search
+│   └── EventParticipationController.php  # tickets, cancel, attendance + points
 ├── models/
 │   ├── UserModel.php         # attributes + getters/setters only
-│   ├── ComplaintModel.php
-│   └── ResponseModel.php
+│   ├── GreenEventModel.php
+│   └── EventParticipationModel.php
 ├── routes/
-│   └── complaints.php        # routes of the Complaints module
+│   └── green_events.php      # routes of the Green Events module
 ├── views/
 │   ├── assets/               # css, js (validation.js), img
 │   ├── partials/             # helpers (escaping, icons), alerts
@@ -84,12 +84,12 @@ SmartLiving/
 │   ├── login.php, register.php
 │   ├── user_space.php, profile.php
 │   ├── admin_space.php, admin_users.php, admin_user_form.php
-│   ├── complaints.php, complaint.php, complaint_form.php    # Complaints (front)
-│   ├── admin_complaints.php, admin_complaint.php            # Complaints (back)
+│   ├── events.php, event.php, my_tickets.php              # Green Events (front)
+│   ├── admin_events.php, admin_event_form.php, admin_participants.php  # Green Events (back)
 │   └── error_403.php
 ├── database/
 │   ├── add_user_status.sql   # migration: status column (active / suspended)
-│   └── complaints.sql        # Complaints tables + demo data (already in smartliving.sql)
+│   └── green_events.sql      # Green Events tables + demo events (already in smartliving.sql)
 ├── docs/class_diagram.png
 ├── smartliving.sql           # database + demo accounts
 └── index.php                 # single entry point (?action=...)
@@ -99,11 +99,10 @@ SmartLiving/
 - **Controller:** all business logic, prepared SQL queries, validation, sessions, CSRF, roles.
 - **View:** HTML only, every value escaped with `htmlspecialchars()`.
 
-## Complaints module (Complaint 1 — 1..* Response)
-- **Citizen:** files a complaint (subject, category, location, description) and gets a reference `CP-XXXXXXXX`; follows it in "My complaints" (filters by status) with a progress bar *Sent → In progress → Resolved → Closed*; talks with the municipality in a conversation; rates the final answer from 1 to 5 stars.
-- **Admin:** list with search, filters (status, category, priority) and stats (waiting, in progress, resolved, average satisfaction); answers the citizen, normal or **final** answer; changes status and priority; deletes a response or a complaint.
-- **Multiplicity 1..\*:** creating a complaint also creates its first response (automatic acknowledgement) in the same SQL transaction, so a complaint never exists without a response. The acknowledgement and the last response cannot be deleted.
-- **Rules:** max 5 complaints in progress per citizen; the citizen can edit / delete only while nobody answered; first answer → *In progress*; final answer → *Resolved*; "Resolved"/"Closed" need a final answer; a citizen reply on a resolved complaint reopens it; the rating closes it; nobody can write on a closed complaint.
+## Green Events module (GreenEvent 1 — * EventParticipation)
+- **Citizen:** list of upcoming events (search + category filter), event page with seats left and green points, registration with 1 to 5 tickets and a unique ticket code (`GE-XXXXXXXX`), "My tickets" page, cancel before the event.
+- **Admin:** events CRUD with search, filters and stats; participants list per event; **Present** adds the event's green points to the citizen, **Undo** removes them.
+- **Rules:** no registration for a past, full or cancelled event; tickets ≤ seats left; one registration per citizen per event; event date in the future; capacity ≥ tickets already booked; an event with attendees cannot be deleted.
 
 ## Security
 | Risk | Protection | Where |
@@ -143,7 +142,7 @@ PIWEB – 2A | 2026–2027
    git clone https://github.com/<organisation>/Esprit-PIWEB-<Classe>-2026-SmartLiving.git SmartLiving
    ```
 2. Start **Apache** and **MySQL** in XAMPP.
-3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. It creates the `smartliving` database, all the tables, two demo accounts and 3 demo complaints.
+3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. It creates the `smartliving` database, all the tables, two demo accounts and 5 demo green events.
 4. If your MySQL has a password, change it in `config/database.php`.
 5. macOS only: if a page is blank, run `chmod -R a+rX /Applications/XAMPP/xamppfiles/htdocs/SmartLiving`.
 
