@@ -1,0 +1,8 @@
+<?php
+use Core\I18n;
+use Core\Security;
+require dirname(__DIR__) . '/layouts/front-header.php';
+?>
+<main class="shell error-page"><span>404</span><h1><?= Security::escape(I18n::text('Page not found', $locale)) ?></h1><p><?= Security::escape(I18n::text('The requested resource could not be found.', $locale)) ?></p><a class="btn btn-primary" href="<?= APP_URL ?>/index.php?route=forum/index"><?= Security::escape(I18n::text('Return Home', $locale)) ?></a></main>
+<?php require dirname(__DIR__) . '/layouts/front-footer.php'; ?>
+

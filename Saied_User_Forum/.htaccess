@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /smartcity_forum_fixed/smart_living_test/
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteCond %{REQUEST_URI} !^/smartcity_forum_fixed/smart_living_test/index\.php$
+RewriteRule ^(.+)$ /smartcity_forum_fixed/smart_living_test/index.php?route=$1 [QSA,L]

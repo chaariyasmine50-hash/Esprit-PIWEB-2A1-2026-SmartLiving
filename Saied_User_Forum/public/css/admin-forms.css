@@ -1,0 +1,138 @@
+.form-panel {
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin-inline: auto;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: 18px;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, .07);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: none;
+}
+
+.admin-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-form .form-field label {
+  display: block;
+  margin: 0;
+  color: var(--navy);
+  font-size: .92rem;
+  font-weight: 750;
+}
+
+.form-panel .admin-form input,
+.form-panel .admin-form textarea,
+.form-panel .admin-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid #CBD5E1;
+  border-radius: 11px;
+  outline: none;
+  background-color: #fff;
+  color: var(--navy);
+  font: inherit;
+  line-height: 1.5;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.form-panel .admin-form input,
+.form-panel .admin-form select {
+  min-height: 50px;
+}
+
+.form-panel .admin-form textarea {
+  height: 210px;
+  min-height: 170px;
+  resize: vertical;
+}
+
+.form-panel .admin-form textarea[name="content"] {
+  height: 190px;
+}
+
+.form-panel .admin-form select {
+  cursor: pointer;
+}
+
+.form-panel .admin-form input::placeholder,
+.form-panel .admin-form textarea::placeholder {
+  color: #94A3B8;
+}
+
+.form-panel .admin-form input:focus,
+.form-panel .admin-form textarea:focus,
+.form-panel .admin-form select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+}
+
+.form-panel .admin-form .invalid {
+  border-color: #DC2626;
+}
+
+.admin-form .field-error {
+  margin: 0;
+}
+
+.field-help {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.admin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-form-actions .btn {
+  min-width: 145px;
+  min-height: 46px;
+}
+
+.admin-form-actions .btn-secondary:hover {
+  border-color: #94A3B8;
+  background: #E2E8F0;
+}
+
+.admin-form-actions .btn-primary {
+  background: var(--blue);
+}
+
+.admin-form-actions .btn-primary:hover {
+  background: var(--teal);
+}
+
+@media (max-width: 700px) {
+  .form-panel {
+    padding: 22px 18px;
+  }
+
+  .admin-form {
+    gap: 20px;
+  }
+
+  .admin-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-form-actions .btn {
+    width: 100%;
+  }
+}

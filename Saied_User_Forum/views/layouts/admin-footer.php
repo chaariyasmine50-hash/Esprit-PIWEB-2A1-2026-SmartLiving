@@ -1,0 +1,1 @@
+</main></div><script src="<?= APP_URL ?>/public/js/admin.js"></script><script src="<?= APP_URL ?>/public/js/validation.js"></script><script src="<?= APP_URL ?>/public/js/user-module.js"></script></body></html>
