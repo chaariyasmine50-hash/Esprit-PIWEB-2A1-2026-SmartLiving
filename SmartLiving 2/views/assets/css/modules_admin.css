@@ -1,0 +1,40 @@
+/* Back office - Urban reporting, Forum and Donations */
+.table-wrap{overflow-x:auto}
+.nowrap{white-space:nowrap}
+.center{text-align:center}
+.small{font-size:13px}
+.panel table a{color:var(--teal);font-weight:600}
+.panel + .panel{margin-top:20px}
+.panel h3 small{font-weight:500}
+.btn-block{width:100%;justify-content:center;margin-bottom:8px}
+.crumb a{color:inherit}
+.danger-txt{color:#B91C1C}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field .err{color:#DC2626;font-size:13px}
+.field .err:empty{display:none}
+.field input.invalid,.field select.invalid,.field textarea.invalid{border-color:#DC2626}
+.m-desc{line-height:1.7;overflow-wrap:anywhere}
+.ma-grid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.ma-grid aside .panel h3{margin-top:0}
+.ma-form{max-width:820px}
+.mb{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.mb::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mb-red{background:#FDECEC;color:#B91C1C}.mb-orange{background:#FFF7E6;color:#B45309}.mb-blue{background:#E8EFFD;color:#1D4ED8}
+.mb-green{background:#E7F6EC;color:#15803D}.mb-gray{background:#EEF2F6;color:#475569}.mb-teal{background:#E6F2EF;color:#0B5F58}.mb-purple{background:#F3E8FF;color:#7C3AED}
+.mbar{height:8px;border-radius:99px;background:#E2EEEB;overflow:hidden;margin:6px 0}
+.mbar span{display:block;height:100%;border-radius:99px;background:var(--teal,#0F766E)}
+.inline-status{display:flex;gap:6px;align-items:center}
+.inline-status select{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.task-form{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.task-form h4{margin:0 0 12px}
+@media (max-width:1100px){.ma-grid{grid-template-columns:1fr}}
+
+/* ---- map of a report (Leaflet) ---- */
+.m-pick{height:340px;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;cursor:crosshair;z-index:0}
+.m-pick-hint{margin:0 0 8px}
+.m-gps{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
+.m-gps .btn{display:inline-flex;align-items:center;gap:8px}
+.m-map{margin-top:16px;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden}
+.m-view-map{height:280px;z-index:0}
+.m-map-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#F8FAFC}
+.leaflet-container{direction:ltr;font:inherit}
