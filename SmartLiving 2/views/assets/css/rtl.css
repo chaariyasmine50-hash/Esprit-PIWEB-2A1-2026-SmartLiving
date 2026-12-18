@@ -1,0 +1,32 @@
+/* Arabic interface (right-to-left). Loaded only when the language is Arabic.
+   Flex and grid layouts mirror automatically with dir="rtl"; these rules fix the
+   places that use left / right explicitly. */
+body{font-family:'Segoe UI',Tahoma,'Geeza Pro','Noto Sans Arabic',system-ui,sans-serif}
+h1,h2,h3,h4,.brand{letter-spacing:0}
+
+/* front office */
+.step .num{right:auto;left:20px}
+.page-head .deco{right:auto;left:-40px}
+.list-item .right{margin-left:0;margin-right:auto;text-align:left;align-items:flex-start}
+.ev .date{left:auto;right:16px}
+table.t th,.profile-card table.t,.sec-head.left{text-align:right}
+.pack-actions .af-tag{margin-left:0;margin-right:auto}
+.msg-head time{margin-left:0;margin-right:auto}
+.m-steps,.cp-steps{padding-left:0;padding-right:20px}
+.m-side,.cp-side{align-items:flex-start}
+svg[aria-hidden] path[d^="M5 12h14"]{transform:scaleX(-1);transform-origin:center}
+
+/* back office */
+aside.side{left:auto;right:0}
+aside.side ~ main{margin-left:0;margin-right:264px}
+.side .count{margin-left:0;margin-right:auto}
+th{text-align:right}
+.legend i{margin-right:0;margin-left:6px}
+.bell i{right:auto;left:-4px}
+
+/* smart assistant on the left side */
+.sa{right:auto;left:24px}
+.sa-panel{right:auto;left:0;transform-origin:bottom left}
+.sa-msg.user{border-radius:16px 16px 16px 4px}
+.sa-msg.bot{border-radius:16px 16px 4px 16px}
+.sa-form button svg{transform:scaleX(-1)}
