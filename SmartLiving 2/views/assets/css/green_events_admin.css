@@ -1,0 +1,21 @@
+/* Green Events module - back office */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.nowrap{white-space:nowrap}
+.kpis-3{grid-template-columns:repeat(3,1fr)}
+.panel table a{color:var(--teal);font-weight:600}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.status-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status-active{background:#E8EFFD;color:#1D4ED8}
+.status-attended{background:#E7F6EC;color:#15803D}
+.status-suspended{background:#FFF1E6;color:#C2410C}
+.text-btn{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer;color:#334155}
+.text-btn.ok{color:#15803D}.text-btn.ok:hover{border-color:#15803D}
+.text-btn.danger{color:#C2410C}.text-btn.danger:hover{border-color:#C2410C}
+.field input[type=datetime-local]{font-family:inherit}
+.field .err{color:#DC2626;font-size:12.5px}
+.field .err:empty{display:none}
+.field input.invalid{border-color:#DC2626;background:#FFF8F8}
+code{font-size:12.5px;background:#F1F5F9;padding:2px 6px;border-radius:6px}
+.crumb a{color:inherit}
+@media (max-width:1100px){.kpis-3{grid-template-columns:1fr}}
