@@ -9,7 +9,7 @@ require_once __DIR__ . '/helpers.php';
 <?php if (!empty($flash)): ?>
     <div class="alert <?= $flash['type'] === 'success' ? 'alert-success' : 'alert-error' ?>">
         <?= icon($flash['type'] === 'success' ? 'check' : 'alert', 18) ?>
-        <div><?= i18n_text((string) $flash['message']) ?></div>
+        <div><?= e($flash['message']) ?></div>
     </div>
 <?php endif; ?>
 <?php if (!empty($alertErrors)): ?>
@@ -17,7 +17,7 @@ require_once __DIR__ . '/helpers.php';
         <?= icon('alert', 18) ?>
         <div>
             <?php foreach ($alertErrors as $error): ?>
-                <div><?= i18n_text((string) $error) ?></div>
+                <div><?= e($error) ?></div>
             <?php endforeach; ?>
         </div>
     </div>

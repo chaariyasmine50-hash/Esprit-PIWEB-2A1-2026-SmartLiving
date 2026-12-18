@@ -17,10 +17,7 @@ class RewardController
         $this->auth = $auth;
     }
 
-    // ==============================================================
-    // READ
-    // ==============================================================
-
+   
     /**
      * @return RewardModel[]
      */
@@ -67,10 +64,7 @@ class RewardController
         return (int) $this->db->query('SELECT COUNT(*) FROM reward')->fetchColumn();
     }
 
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
-
+    
     private function validate(array $post, int $excludeId = 0): array
     {
         $errors = [];
@@ -104,7 +98,7 @@ class RewardController
             }
         }
 
-        // Business rule: two rewards of the same pack cannot have the same level of points
+        
         if (empty($errors)) {
             $stmt = $this->db->prepare(
                 'SELECT id FROM reward WHERE pack_id = :pack AND required_points = :points AND id <> :id LIMIT 1'

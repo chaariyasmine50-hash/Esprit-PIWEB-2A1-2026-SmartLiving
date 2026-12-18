@@ -9,7 +9,7 @@ class PackModel
     private string $color = '#16A34A';
     private string $createdAt = '';
 
-    // computed values (filled by the controller, never stored)
+   
     private int $rewardCount = 0;
     private int $goal = 0;
 
