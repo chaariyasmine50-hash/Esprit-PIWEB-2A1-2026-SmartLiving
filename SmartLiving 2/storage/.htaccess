@@ -1,0 +1,3 @@
+# Private files (incident photos): never served directly by Apache.
+# They are sent only by index.php?action=incident_photo after an access check.
+Require all denied

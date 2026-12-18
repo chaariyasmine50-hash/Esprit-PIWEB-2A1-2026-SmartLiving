@@ -38,9 +38,9 @@ $actionUrl = $isEdit
 
              <div class="ur-form-shell">
                  <ol class="ur-form-progress" aria-hidden="true">
-                     <li class="is-current"><span>01</span><b><?= i18n_text('Incident details') ?></b></li>
-                     <li><span>02</span><b><?= i18n_text('Pin the incident location') ?></b></li>
-                     <li><span>03</span><b><?= i18n_text('Photo') ?></b></li>
+                     <li class="is-current"><span>01</span><b><?= e(i18n_translate('Incident details')) ?></b></li>
+                     <li><span>02</span><b><?= e(i18n_translate('Pin the incident location')) ?></b></li>
+                     <li><span>03</span><b><?= e(i18n_translate('Photo')) ?></b></li>
                  </ol>
 
                  <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data" novalidate data-validate>

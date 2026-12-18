@@ -11,6 +11,7 @@ class IncidentController
 {
     public const STATUSES = ['SUBMITTED', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'];
     public const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'];
+    public const RESOLVED_POINTS = 10; // green points given to the citizen (Green Rewards)
 
     private PDO $db;
     private AuthController $auth;
@@ -540,6 +541,12 @@ class IncidentController
                     'user_id' => (int) $incidentRow['userId'],
                     'status' => $status,
                 ]);
+                // Integration with Green Rewards: +10 green points the first time
+                // an incident is resolved (the RESOLVED notification is unique per incident).
+                if ($status === 'RESOLVED' && $notification->rowCount() === 1) {
+                    $points = $this->db->prepare('UPDATE users SET points = points + :p WHERE id = :u');
+                    $points->execute(['p' => self::RESOLVED_POINTS, 'u' => (int) $incidentRow['userId']]);
+                }
             }
             $this->db->commit();
         } catch (PDOException) {
@@ -897,11 +904,17 @@ class IncidentController
         if ($configured !== false && trim($configured) !== '') {
             $directory = trim($configured);
         } else {
-            $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
-            if (!is_string($documentRoot) || $documentRoot === '') {
-                throw new RuntimeException('Photo storage requires a configured private directory.');
+            // Integrated project: private folder inside the project, closed to the web by
+            // storage/.htaccess (photos are only sent through index.php?action=incident_photo).
+            $directory = __DIR__ . '/../storage/incident_photos';
+            if (!is_dir($directory) && !mkdir($directory, 0770, true) && !is_dir($directory)) {
+                throw new RuntimeException('Unable to create the private photo directory.');
             }
-            $directory = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'smartliving_urban_uploads';
+            $realDirectory = realpath($directory);
+            if ($realDirectory === false || !is_file(__DIR__ . '/../storage/.htaccess')) {
+                throw new RuntimeException('The private photo directory is not protected.');
+            }
+            return $realDirectory;
         }
 
         if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
