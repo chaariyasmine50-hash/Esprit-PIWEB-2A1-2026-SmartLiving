@@ -51,10 +51,23 @@ Smart Living is a web platform that connects citizens and their municipality. Ci
 
 Business rules: P1 is always open; a pack opens when the citizen reaches the goal of the previous pack (the goal is the points of its most expensive reward); a locked pack cannot be opened even by typing its URL; two rewards of the same pack cannot have the same points; deleting a pack deletes its rewards.
 
+### Urban Reporting
+- Citizens create incidents, view their own reports, and edit/delete them while their status is `SUBMITTED`. Incident details include location, optional coordinates and a private photo.
+- Incident forms include an interactive Leaflet map using OpenStreetMap tiles. Citizens can choose or drag a marker, or request their current location through the browser; the written address remains a separate description and coordinates use the existing `latitude` and `longitude` fields.
+- Selecting a point can request a reverse-geocoded address through a same-origin PHP proxy to OpenStreetMap Nominatim. Requests are debounced, rate-limited to at most one per second across the application on one server, and cached in the user's session; no lookup runs on page load or while typing. The endpoint can be changed with `SMARTLIVING_NOMINATIM_ENDPOINT` to a compatible HTTPS service. Follow the [Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/); its public service is capacity-limited and not guaranteed.
+- Administrators search and filter incidents, review status statistics, update status and priority, and manage incident categories.
+- Administrators can open the City Incident Map (`?action=admin_incident_map`) to view coordinate-bearing incidents, filter by category, priority and status, and open incident details or Google Maps directions. Map data contains incident fields only and excludes citizen identity details.
+- Administrators can open the Urban Reporting Analytics dashboard (`?action=admin_analytics`) for real incident/task totals and incident charts. The resolution rate is resolved incidents divided by all incidents; active tasks are `TODO` and `IN_PROGRESS`, and overdue tasks are active tasks past `dueDate`.
+- Citizens receive in-app notifications when an administrator changes an incident status. The notification bell links to `?action=notifications`, reads its count from `?action=notification_unread_count`, and marks an item read through the CSRF-protected `?action=notification_mark_read` POST route. This feature requires the additive `migrations/003_create_incident_notifications.sql` migration to be reviewed and applied to `smartliving_urban_dev`; the application does not run migrations automatically.
+- Category create, edit, activate/deactivate, and delete-unused-category actions are protected by server-side role checks and CSRF tokens. Signed-in users can browse active categories.
+- Administrators manage tasks from an incident's details page. Tasks can be created, listed, edited and deleted; citizens can view tasks for their own incidents.
+- One incident can have many tasks. `task.incidentId` references `incident.id`; `incident.category_id` references `incident_category.id`.
+- Priority recommendations and duplicate detection are rule-based assistance; the administrator retains control of the final priority, and citizens may confirm a report after a duplicate warning.
+
 ### Modules (one per team member)
 | Module | Entities |
 |---|---|
-| Urban Reporting | Incident, Task |
+| Urban Reporting | Incident, IncidentCategory, Task |
 | Green Events | GreenEvent, EventParticipation |
 | Forum | Post, Comment |
 | Green Rewards | Pack, Reward |
@@ -79,9 +92,20 @@ SmartLiving/
 │   └── database.php          # PDO connection (Singleton)
 ├── controllers/
 │   ├── AuthController.php    # register, login, logout, sessions, roles, CSRF
-│   └── UserController.php    # user CRUD + profile
+│   ├── UserController.php    # user CRUD + profile
+│   ├── IncidentCategoryController.php # incident category CRUD
+│   ├── IncidentController.php # incident CRUD, permissions and status workflow
+│   ├── TaskController.php    # task CRUD and incident-scoped access
+│   └── NotificationController.php # recipient-scoped incident notifications
 ├── models/
-│   └── UserModel.php         # attributes + getters/setters only
+│   ├── UserModel.php         # attributes + getters/setters only
+│   ├── Incident.php          # incident entity
+│   ├── IncidentCategory.php  # category entity
+│   ├── Task.php              # task entity
+│   └── IncidentNotification.php # citizen notification entity
+├── services/
+│   ├── IncidentPriorityRecommender.php
+│   └── IncidentDuplicateDetector.php
 ├── views/
 │   ├── assets/               # css, js (validation.js), img
 │   ├── partials/             # helpers (escaping, icons), alerts
@@ -90,6 +114,10 @@ SmartLiving/
 │   ├── login.php, register.php
 │   ├── user_space.php, profile.php
 │   ├── admin_space.php, admin_users.php, admin_user_form.php
+│   ├── admin_incident_categories.php, admin_incident_category_form.php
+│   ├── admin_city_incident_map.php, admin_analytics.php
+│   ├── incident_categories.php
+│   ├── notifications.php
 │   └── error_403.php
 ├── database/
 │   ├── add_user_status.sql   # migration: status column (active / suspended)
@@ -142,7 +170,19 @@ PIWEB – 2A | 2026–2027
    ```
 2. Start **Apache** and **MySQL** in XAMPP.
 3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. It creates the `smartliving` database, all the tables and two demo accounts.
-4. If your MySQL has a password, change it in `config/database.php`.
+4. Configure the local connection using environment variables:
+   - `SMARTLIVING_DB_NAME` selects the database (defaults to `smartliving`).
+   - `SMARTLIVING_DB_HOST`, `SMARTLIVING_DB_USER` and `SMARTLIVING_DB_PASSWORD`
+     optionally override the local MySQL connection settings.
+   - `SMARTLIVING_NOMINATIM_ENDPOINT` optionally selects a Nominatim-compatible HTTPS reverse-geocoding endpoint; it defaults to OpenStreetMap's public Nominatim service.
+   - For this working copy's Apache requests, set
+     `SMARTLIVING_DB_NAME=smartliving_urban_dev` in a local `.htaccess` file or
+     the local Apache virtual host. Do not commit credentials.
+
+   For XAMPP Apache, a local `.htaccess` in the project folder can contain:
+   ```apache
+   SetEnv SMARTLIVING_DB_NAME smartliving_urban_dev
+   ```
 
 ### Usage
 Open `http://localhost/SmartLiving/`
