@@ -291,7 +291,7 @@ class AssistantController
 
     private function answerForum(string $lang, ?array $user): array
     {
-        $posts = (int) $this->db->query('SELECT COUNT(*) FROM post')->fetchColumn();
+        $posts = (int) $this->db->query("SELECT COUNT(*) FROM post WHERE status = 'published'")->fetchColumn();
         return [$this->pick($lang,
             "The community forum has $posts discussion(s). Share an idea or ask a question: each new post gives you 2 green points. Please stay respectful.",
             "Le forum compte $posts discussion(s). Partagez une idée ou posez une question : chaque nouvelle publication vous rapporte 2 points verts. Restez respectueux.",

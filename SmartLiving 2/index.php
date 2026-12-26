@@ -57,7 +57,7 @@ if (isset($_GET['lang']) && isset(SL_LANGUAGES[$_GET['lang']])) {
 header('X-Frame-Options: DENY');                 // anti clickjacking
 header('X-Content-Type-Options: nosniff');       // prevents MIME-sniffing
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org"); // limits XSS
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org"); // limits XSS
 
 // ------------------------------------------------------------------
 // 4. Controllers
