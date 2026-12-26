@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS response (
   author_type ENUM('system', 'admin', 'citizen') NOT NULL,
   is_final TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL,
   complaint_id INT NOT NULL,
   author_id INT NULL,
   FOREIGN KEY (complaint_id) REFERENCES complaint(id) ON DELETE CASCADE,

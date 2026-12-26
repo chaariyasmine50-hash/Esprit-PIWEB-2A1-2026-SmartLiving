@@ -104,3 +104,17 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#F1F5F9;
   .progress-steps li{font-size:0;gap:0}
   .progress-steps span{font-size:13px}
 }
+
+/* ---- admin: edit / delete a message of the conversation ---- */
+.msg-actions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end;gap:6px 16px;margin-top:6px}
+.msg-actions .msg-del{margin-top:0}
+.msg-edit{flex:1 1 100%;order:2}
+.msg-edit[open]{order:0}
+.msg-edit summary{list-style:none;text-align:right}
+.msg-edit summary::-webkit-details-marker{display:none}
+.link-edit{display:inline-flex;align-items:center;gap:4px;color:#0F766E;font-size:12px;font-weight:600;cursor:pointer}
+.msg-edit form{display:grid;gap:8px;margin-top:8px}
+.msg-edit textarea{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
+.msg-edit .btn{justify-self:end}
+.msg-edited{font-size:11px;color:#64748B;font-style:italic}
+[dir="rtl"] .msg-edit summary,[dir="rtl"] .msg-del{text-align:left}

@@ -16,6 +16,7 @@ class ResponseModel
 
     // joined data (for display only)
     private string $authorName = '';
+    private ?string $updatedAt = null; // last time the municipality edited this message
 
     public function __construct()
     {
@@ -29,6 +30,8 @@ class ResponseModel
     public function getComplaintId(): int { return $this->complaintId; }
     public function getAuthorId(): ?int { return $this->authorId; }
     public function getAuthorName(): string { return $this->authorName; }
+    public function getUpdatedAt(): ?string { return $this->updatedAt; }
+    public function isEdited(): bool { return $this->updatedAt !== null; }
 
     public function setId(int $id): void { $this->id = $id; }
     public function setContent(string $content): void { $this->content = $content; }
@@ -37,6 +40,7 @@ class ResponseModel
     public function setCreatedAt(string $createdAt): void { $this->createdAt = $createdAt; }
     public function setComplaintId(int $id): void { $this->complaintId = $id; }
     public function setAuthorId(?int $id): void { $this->authorId = $id; }
+    public function setUpdatedAt(?string $updatedAt): void { $this->updatedAt = $updatedAt; }
 
     public static function fromArray(array $row): self
     {
@@ -48,6 +52,7 @@ class ResponseModel
         $r->createdAt   = (string) ($row['created_at'] ?? '');
         $r->complaintId = (int) ($row['complaint_id'] ?? 0);
         $r->authorId    = isset($row['author_id']) ? (int) $row['author_id'] : null;
+        $r->updatedAt   = !empty($row['updated_at']) ? (string) $row['updated_at'] : null;
         $r->authorName  = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
         return $r;
     }

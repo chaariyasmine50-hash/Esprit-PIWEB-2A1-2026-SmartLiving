@@ -167,6 +167,45 @@ class ResponseController
     }
 
     // ==============================================================
+    // ADMIN edits one of the municipality's messages
+    // ==============================================================
+
+    public function adminUpdate(int $id, array $post): array
+    {
+        if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+            return ["Invalid security token. Please try again."];
+        }
+        if ($error = $this->validateContent($post)) {
+            return [$error];
+        }
+        $r = $this->findById($id);
+        if (!$r) {
+            return ["Response not found."];
+        }
+        if ($r->getAuthorType() !== 'admin') {
+            return ["Only the messages of the municipality can be edited."];
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $c = $this->lockComplaint($r->getComplaintId());
+            if (!$c || $c['status'] === 'closed') {
+                throw new RuntimeException("This complaint is closed: its history cannot be changed.");
+            }
+            $stmt = $this->db->prepare('UPDATE response SET content = :content, updated_at = NOW() WHERE id = :id');
+            $stmt->execute(['content' => trim((string) $post['content']), 'id' => $id]);
+            $this->db->commit();
+            return [];
+        } catch (RuntimeException $e) {
+            $this->db->rollBack();
+            return [$e->getMessage()];
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            return ["The message could not be saved. Please try again."];
+        }
+    }
+
+    // ==============================================================
     // ADMIN deletes a response
     // ==============================================================
 

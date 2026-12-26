@@ -233,6 +233,18 @@ switch ($action) {
         redirect('admin_complaint', '&id=' . $id);
         return true;
 
+    // ---------------- admin edits one of his responses ----------------
+    case 'admin_response_update':
+        AuthController::requireRole('admin');
+
+        $r = $responseController->findById((int) ($_POST['id'] ?? 0));
+        if ($isPost && $r) {
+            $errors = $responseController->adminUpdate($r->getId(), $_POST);
+            AuthController::flash(empty($errors) ? 'success' : 'error', empty($errors) ? 'The message has been updated.' : $errors[0]);
+        }
+        redirect($r ? 'admin_complaint' : 'admin_complaints', $r ? '&id=' . $r->getComplaintId() : '');
+        return true;
+
     // ---------------- admin deletes one response ----------------
     case 'admin_response_delete':
         AuthController::requireRole('admin');
