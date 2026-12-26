@@ -280,3 +280,14 @@ main{display:block}
 .podium-col.third .podium-step{height:70px;background:linear-gradient(180deg,#D97706,#B45309)}
 .podium-col.is-me b{color:var(--teal,#0F766E)}
 @media (max-width:640px){.reward-row{grid-template-columns:56px 1fr}.reward-ic{display:none}.podium-col{width:30%}}
+
+/* ===== Language switcher (EN / FR / AR) ===== */
+.topbar-right{display:inline-flex;align-items:center;gap:16px}
+.lang-switch{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:999px;padding:2px}
+.lang-switch a{color:#BFD8D5;text-decoration:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.lang-switch a:hover{color:#fff}
+.lang-switch a.on{background:#5EEAD4;color:var(--ink)}
+.menu{flex-wrap:wrap}
+.user-chip.active{outline:2px solid var(--teal);outline-offset:2px;border-radius:999px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (max-width:760px){.hide-sm{display:none !important}}

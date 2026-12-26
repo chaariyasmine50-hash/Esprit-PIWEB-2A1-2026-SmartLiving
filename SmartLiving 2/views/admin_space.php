@@ -18,6 +18,26 @@ $pct = fn(int $n) => $totalUsers > 0 ? round($n * 100 / $totalUsers) : 0;
     <div class="kpi"><div class="i" style="background:#FFF1E6;color:#C2410C"><?= icon('ban', 26) ?></div><div><b><?= $totalSuspended ?></b><span>Suspended accounts</span></div></div>
 </div>
 
+<div class="panel modules-overview">
+    <h3>Modules</h3>
+    <p class="sub">What is waiting for the municipality in each module</p>
+    <div class="mod-grid">
+        <?php foreach ([
+            ['admin_incidents', 'alert', '#2563EB', 'Urban reporting', $moduleStats['incidents'], 'new reports'],
+            ['admin_events', 'calendar', '#16A34A', 'Green events', $moduleStats['events'], 'upcoming events'],
+            ['admin_forum', 'chat', '#7C3AED', 'Forum', $moduleStats['posts'], 'posts this week'],
+            ['admin_packs', 'gift', '#B45309', 'Green rewards', $moduleStats['packs'], 'reward packs'],
+            ['admin_complaints', 'flag', '#DC2626', 'Complaints', $moduleStats['complaints'], 'waiting for an answer'],
+            ['admin_campaigns', 'heart', '#DB2777', 'Donations', $moduleStats['campaigns'], 'open campaigns'],
+        ] as [$route, $ic, $color, $name, $count, $label]): ?>
+            <a class="mod" href="index.php?action=<?= $route ?>" style="--c:<?= $color ?>">
+                <span class="mi"><?= icon($ic, 22) ?></span>
+                <span><b><?= e($name) ?></b><small><?= (int) $count ?> <?= e($label) ?></small></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
+
 <div class="grid2">
     <div class="panel">
         <div class="hd">

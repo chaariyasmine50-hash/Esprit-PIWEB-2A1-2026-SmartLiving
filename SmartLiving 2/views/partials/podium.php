@@ -2,7 +2,7 @@
 // Leaderboard podium (Advanced Feature). Expects: $leaders (array of user rows)
 require_once __DIR__ . '/helpers.php';
 
-$places = [1 => 'second', 0 => 'first', 2 => 'third']; // display order: 2 - 1 - 3
+$places = [1 => 'second', 0 => 'first', 2 => 'third']; 
 $me = (int) ($_SESSION['user_id'] ?? 0);
 ?>
 <div class="podium-card">

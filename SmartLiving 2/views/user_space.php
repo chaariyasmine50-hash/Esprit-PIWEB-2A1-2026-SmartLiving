@@ -4,12 +4,12 @@ require_once __DIR__ . '/partials/helpers.php';
 ob_start();
 
 $modules = [
-    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with a photo and its exact location.'],
-    ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.'],
-    ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.'],
-    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Collect green points and unlock packs of rewards from your city.'],
-    ['flag',     '#FDECEC', '#DC2626', 'Complaints',      'Not satisfied with a service? File a complaint and get an official answer.'],
-    ['heart',    '#FCE7F3', '#DB2777', 'Donations',       'Support green projects in your city: parks, trees, recycling points.'],
+    ['alert',    '#E8EFFD', '#2563EB', 'Urban reporting', 'Report broken lights, potholes or waste with its exact location.', 'incidents'],
+    ['calendar', '#E7F6EC', '#16A34A', 'Green events',    'Join clean-ups, tree planting and awareness days near you.', 'events'],
+    ['chat',     '#F1EAFE', '#7C3AED', 'Community forum', 'Share ideas, ask questions and discuss the future of your neighbourhood.', 'forum'],
+    ['gift',     '#FFF7E6', '#B45309', 'Green rewards',   'Collect green points and unlock packs of rewards from your city.', 'rewards'],
+    ['flag',     '#FDECEC', '#DC2626', 'Complaints',      'Not satisfied with a service? File a complaint and get an official answer.', 'complaints'],
+    ['heart',    '#FCE7F3', '#DB2777', 'Donations',       'Support solidarity campaigns of your city with money or items.', 'campaigns'],
 ];
 ?>
 <section class="page-head"><div class="container">
@@ -25,16 +25,12 @@ $modules = [
         <div>
             <div class="sec-head left"><span class="eyebrow">Services</span><h2>What do you want to do today?</h2></div>
             <div class="modules">
-                <?php foreach ($modules as [$ic, $bg, $fg, $name, $desc]): ?>
+                <?php foreach ($modules as [$ic, $bg, $fg, $name, $desc, $route]): ?>
                     <div class="module">
                         <div class="ic" style="background:<?= e($bg) ?>;color:<?= e($fg) ?>"><?= icon($ic, 26) ?></div>
                         <h3><?= e($name) ?></h3>
                         <p><?= e($desc) ?></p>
-                        <?php if ($name === 'Green rewards'): ?>
-                            <a href="index.php?action=rewards" class="tag t-green" style="align-self:flex-start">Open <?= icon('arrow', 12) ?></a>
-                        <?php else: ?>
-                            <span class="tag t-gray" style="align-self:flex-start">Coming soon</span>
-                        <?php endif; ?>
+                        <a href="index.php?action=<?= e($route) ?>" class="tag t-green" style="align-self:flex-start">Open <?= icon('arrow', 12) ?></a>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -58,7 +54,8 @@ $modules = [
             <div class="points-card">
                 <span>Your green points</span>
                 <b><?= $user->getPoints() ?></b>
-                <small>Earn points by reporting problems and joining green events.</small>
+                <small>Earn points by reporting problems, joining green events, posting in the forum and donating.</small>
+                <a href="index.php?action=rewards" class="tag t-green">Green rewards <?= icon('arrow', 12) ?></a>
             </div>
         </aside>
     </div>

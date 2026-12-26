@@ -1,0 +1,17 @@
+/* Complaints module - back office */
+.table-wrap{overflow-x:auto}
+.nowrap{white-space:nowrap}
+.center{text-align:center}
+.panel table a{color:var(--teal);font-weight:600}
+.panel h3 small{font-weight:500}
+.panel + .panel{margin-top:20px}
+.btn-block{width:100%;justify-content:center}
+.crumb a{color:inherit}
+.ph p .cs-badge,.ph p .cp-badge{vertical-align:middle}
+.cpa-grid{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.cpa-grid aside .panel h3{margin-top:0}
+.check-line{display:flex;gap:10px;align-items:flex-start;background:#F0FBF3;border:1px solid #CDEBD6;border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:14px;color:#14532D;cursor:pointer}
+.check-line input{margin-top:3px;width:17px;height:17px;accent-color:#16A34A}
+.cp-closed{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:14px 16px;border-radius:12px;background:#EEF2F6;color:#334155;font-weight:600}
+.danger-txt{color:#B91C1C}
+@media (max-width:1100px){.cpa-grid{grid-template-columns:1fr}}

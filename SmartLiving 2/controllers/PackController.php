@@ -15,10 +15,7 @@ class PackController
         $this->auth = $auth;
     }
 
-    // ==============================================================
-    // READ
-    // ==============================================================
-
+   
     /**
      * All packs ordered by level, with their number of rewards and their goal
      * (goal = points of the most expensive reward of the pack).
@@ -57,10 +54,7 @@ class PackController
         return (int) $this->db->query('SELECT COUNT(*) FROM pack')->fetchColumn();
     }
 
-    // ==============================================================
-    // BUSINESS: the citizen's journey through the packs
-    // ==============================================================
-
+  
     /**
      * For every pack: is it unlocked, completed, and how far is the user?
      * Rule: the first pack is always open; the next one opens when the user
@@ -69,8 +63,8 @@ class PackController
     public function getJourney(int $userPoints): array
     {
         $journey  = [];
-        $previous = 0;      // goal of the previous pack
-        $unlocked = true;   // first pack is always unlocked
+        $previous = 0;      
+        $unlocked = true;   
 
         foreach ($this->getAll() as $pack) {
             $goal  = max($pack->getGoal(), $previous);
@@ -122,10 +116,7 @@ class PackController
         return $stmt->fetchAll();
     }
 
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
-
+  
     private function validate(array $post, int $excludeId = 0): array
     {
         $errors = [];
@@ -164,10 +155,6 @@ class PackController
         }
         return $errors;
     }
-
-    // ==============================================================
-    // CREATE / UPDATE / DELETE (admin)
-    // ==============================================================
 
     public function create(array $post): array
     {

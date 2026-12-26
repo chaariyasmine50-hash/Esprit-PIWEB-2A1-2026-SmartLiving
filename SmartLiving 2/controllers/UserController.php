@@ -20,10 +20,7 @@ class UserController
         $this->auth = $auth;
     }
 
-    // ==============================================================
-    // READ
-    // ==============================================================
-
+   
     public function findById(int $id): ?UserModel
     {
         $stmt = $this->db->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
@@ -87,10 +84,7 @@ class UserController
         return (bool) $stmt->fetch();
     }
 
-    // ==============================================================
-    // CREATE (admin)
-    // ==============================================================
-
+   
     public function create(array $post): array
     {
         if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
@@ -137,10 +131,7 @@ class UserController
         return $ok ? [] : ["An error occurred while creating the account."];
     }
 
-    // ==============================================================
-    // UPDATE
-    // ==============================================================
-
+   
     /**
      * Update a user.
      * $byAdmin = true  : admin edits any account (role, status, points, optional new password)
@@ -222,7 +213,6 @@ class UserController
             $this->savePassword($id, $password);
         }
 
-        // Keep the session in sync when the user edits his own account
         if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
             $_SESSION['username'] = $username;
             $_SESSION['role']     = $role;
@@ -262,10 +252,7 @@ class UserController
         $stmt->execute(['password' => password_hash($plain, PASSWORD_DEFAULT), 'id' => $id]);
     }
 
-    // ==============================================================
-    // ROLE & ACCOUNT STATUS MANAGEMENT (admin)
-    // ==============================================================
-
+   
     /**
      * Admin changes the role of an account (user <-> admin).
      * Rules: never your own role, and never remove the last administrator.
@@ -350,10 +337,7 @@ class UserController
         return (int) $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND status = 'active'")->fetchColumn();
     }
 
-    // ==============================================================
-    // DELETE
-    // ==============================================================
-
+  
     /**
      * Admin deletes an account (never his own)
      */

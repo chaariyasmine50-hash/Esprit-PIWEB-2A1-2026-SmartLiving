@@ -38,12 +38,26 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > 
 $_SESSION['last_activity'] = time();
 
 // ------------------------------------------------------------------
+// 2b. Language of the interface (English / French / Arabic)
+//     index.php?...&lang=fr  -> remembered in the session and a cookie (1 year)
+// ------------------------------------------------------------------
+require_once __DIR__ . '/views/partials/i18n.php';
+if (isset($_GET['lang']) && isset(SL_LANGUAGES[$_GET['lang']])) {
+    $_SESSION['lang'] = $_GET['lang'];
+    setcookie('sl_lang', $_GET['lang'], ['expires' => time() + 31536000, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+    $back = $_GET;
+    unset($back['lang']);
+    header('Location: index.php' . ($back ? '?' . http_build_query($back) : ''));
+    exit;
+}
+
+// ------------------------------------------------------------------
 // 3. HTTP security headers
 // ------------------------------------------------------------------
 header('X-Frame-Options: DENY');                 // anti clickjacking
 header('X-Content-Type-Options: nosniff');       // prevents MIME-sniffing
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'"); // limits XSS
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org"); // limits XSS
 
 // ------------------------------------------------------------------
 // 4. Controllers
@@ -239,6 +253,14 @@ switch ($action) {
         $totalAdmins  = $authController->countByRole('admin');
         $totalRegular = $authController->countByRole('user');
         $totalSuspended = $authController->countByStatus('suspended');
+        // what needs the attention of the municipality in each module
+        $moduleStats = Database::getConnexion()->query("SELECT
+            (SELECT COUNT(*) FROM incident WHERE status = 'SUBMITTED') incidents,
+            (SELECT COUNT(*) FROM green_event WHERE status = 'active' AND event_date > NOW()) events,
+            (SELECT COUNT(*) FROM post WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) posts,
+            (SELECT COUNT(*) FROM pack) packs,
+            (SELECT COUNT(*) FROM complaint WHERE status = 'open') complaints,
+            (SELECT COUNT(*) FROM campaign WHERE status = 'active' AND end_date >= CURDATE()) campaigns")->fetch();
         $flash = AuthController::takeFlash();
 
         require __DIR__ . '/views/admin_space.php';
@@ -539,7 +561,14 @@ switch ($action) {
         redirect('admin_rewards');
         break;
 
+    // ---------------- MODULES (one routing file per module) ----------------
+    // Each file handles its own actions and returns true, or false if the action is not its own.
     default:
+        foreach (['incidents', 'green_events', 'forum', 'complaints', 'donations', 'assistant'] as $moduleRoutes) {
+            if (require __DIR__ . '/routes/' . $moduleRoutes . '.php') {
+                break 2;
+            }
+        }
         http_response_code(404);
         echo '404 - Page not found';
         break;
