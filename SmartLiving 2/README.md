@@ -56,7 +56,7 @@ Business rules: P1 is always open; a pack opens when the citizen reaches the goa
 |---|---|---|---|---|
 | Urban Reporting (Ahmed Rtemi) | IncidentCategory 1—* Incident 1—* Task (+ notifications) | `?action=incidents`, `incident_create`, `notifications` | `?action=admin_incidents`, `admin_incident_map`, `admin_analytics`, `admin_incident_categories` | location chosen on a map (Leaflet/OpenStreetMap) + address lookup, optional photo (JPG/PNG/WEBP ≤ 3 MB, stored privately), duplicate detection, suggested priority, status workflow SUBMITTED → IN_PROGRESS → RESOLVED / REJECTED, notification to the citizen at each change, +10 green points when resolved (once) — details in `docs/urban-reporting-business-rules.md` |
 | Green Events | GreenEvent 1—* EventParticipation | `?action=events` | `?action=admin_events` | capacity, 1–5 tickets, attendance gives the event's points |
-| Forum | Post 1—* Comment | `?action=forum` | `?action=admin_forum` | max 5 posts per day, +2 points per post, only the author edits, admin moderates |
+| Forum (Saied) | Post 1—* Comment, Post/Comment 1—* Reaction, User 1—* ForumWarning | `?action=forum` (public), `post`, `forum_profile`, `forum_warnings` | `?action=admin_forum` (posts, comments, members, warning history) | visitors can read; like / dislike in AJAX (change or remove); images on posts and comments (JPG/PNG/WEBP ≤ 5 MB, private storage); comment editing; emoji picker; author profiles; community statistics; max 5 posts per day, +2 points per post; admins: full CRUD, hide / publish, warnings with history (citizen marks them as read), temporary or permanent forum bans with reason, unban |
 | Green Rewards | Pack 1—* Reward | `?action=rewards` | `?action=admin_packs`, `admin_rewards` | see above |
 | Complaints | Complaint 1—1..* Response | `?action=complaints` | `?action=admin_complaints` | max 5 open, editable until answered, *Resolved* needs a final answer, rating closes it |
 | Donations | Campaign 1—* Donation (type: money / food / clothes / books / other) | `?action=campaigns` | `?action=admin_campaigns` | money 1–10 000 DT, items 1–500; 1 point per 10 DT or 2 per item (max 50); closed campaigns refuse donations; a campaign with donations cannot be deleted |
@@ -159,7 +159,9 @@ PIWEB – 2A | 2026–2027
    git clone https://github.com/<organisation>/Esprit-PIWEB-<Classe>-2026-SmartLiving.git SmartLiving
    ```
 2. Start **Apache** and **MySQL** in XAMPP.
-3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. It creates the `smartliving` database, the tables of **all modules** and demo data (it deletes the old tables first).
+3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), click the **SQL** tab, paste the content of `smartliving.sql` and click **Go**. **Existing database?** Import `database/migration_2026_12_updates.sql` instead: it only adds the new tables and columns (no data is deleted).
+
+It creates the `smartliving` database, the tables of **all modules** and demo data (it deletes the old tables first).
 4. If your MySQL has a password, change it in `config/database.php`.
 
 ### Usage

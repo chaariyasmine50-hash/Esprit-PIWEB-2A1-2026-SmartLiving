@@ -7,7 +7,7 @@ USE smartliving;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS donation, campaign, response, complaint, reclamation, redemption, reward, pack,
-  comment, post, event_participation, green_event, incident_notification, task, incident, incident_category, users, user;
+  forum_warning, comment_reaction, post_reaction, comment, post, event_participation, green_event, incident_notification, task, incident, incident_category, users, user;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ===== Shared: users =====
@@ -21,7 +21,11 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
   status ENUM('active', 'suspended') NOT NULL DEFAULT 'active',
   points INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  forum_banned_at DATETIME NULL,
+  forum_banned_until DATETIME NULL,
+  forum_ban_reason VARCHAR(1000) NULL,
+  forum_banned_by INT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO users (username, first_name, last_name, email, password, role, status, points) VALUES
@@ -161,6 +165,8 @@ CREATE TABLE IF NOT EXISTS post (
   title VARCHAR(150) NOT NULL,
   content TEXT NOT NULL,
   topic ENUM('ideas', 'environment', 'events', 'questions', 'other') NOT NULL DEFAULT 'other',
+  image_path VARCHAR(255) NULL,
+  status ENUM('published', 'hidden') NOT NULL DEFAULT 'published',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT NULL,
   user_id INT NOT NULL,
@@ -170,11 +176,48 @@ CREATE TABLE IF NOT EXISTS post (
 CREATE TABLE IF NOT EXISTS comment (
   id INT AUTO_INCREMENT PRIMARY KEY,
   content TEXT NOT NULL,
+  image_path VARCHAR(255) NULL,
+  status ENUM('published', 'hidden') NOT NULL DEFAULT 'published',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL,
   post_id INT NOT NULL,
   user_id INT NOT NULL,
   FOREIGN KEY (post_id) REFERENCES post(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS post_reaction (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  reaction ENUM('like', 'dislike') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_post_reaction (post_id, user_id),
+  FOREIGN KEY (post_id) REFERENCES post(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS comment_reaction (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  comment_id INT NOT NULL,
+  user_id INT NOT NULL,
+  reaction ENUM('like', 'dislike') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_comment_reaction (comment_id, user_id),
+  FOREIGN KEY (comment_id) REFERENCES comment(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS forum_warning (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  admin_id INT NULL,
+  reason VARCHAR(1000) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  INDEX idx_forum_warning_user (user_id, read_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO post (title, content, topic, user_id, created_at)
@@ -253,6 +296,7 @@ CREATE TABLE IF NOT EXISTS response (
   author_type ENUM('system', 'admin', 'citizen') NOT NULL,
   is_final TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL,
   complaint_id INT NOT NULL,
   author_id INT NULL,
   FOREIGN KEY (complaint_id) REFERENCES complaint(id) ON DELETE CASCADE,
