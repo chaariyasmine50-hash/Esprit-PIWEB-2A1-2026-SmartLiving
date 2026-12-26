@@ -151,6 +151,68 @@ class EventParticipationController
     }
 
     /**
+     * The user changes the number of tickets of his own registration.
+     * Rules: still "registered", event active and not started, 1 to 5 tickets,
+     * and the extra tickets must fit in the seats left (checked with FOR UPDATE).
+     */
+    public function update(int $id, int $userId, array $post): array
+    {
+        if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+            return ["Invalid security token. Please try again."];
+        }
+        $tickets = trim((string) ($post['number_of_tickets'] ?? ''));
+        if (!preg_match('/^[1-9]$/', $tickets) || (int) $tickets > self::MAX_TICKETS) {
+            return ["Choose between 1 and " . self::MAX_TICKETS . " tickets."];
+        }
+        $tickets = (int) $tickets;
+
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT * FROM event_participation WHERE id = :id FOR UPDATE');
+            $stmt->execute(['id' => $id]);
+            $p = $stmt->fetch();
+            if (!$p || (int) $p['user_id'] !== $userId) {
+                throw new RuntimeException("Registration not found.");
+            }
+            if ($p['status'] !== 'registered') {
+                throw new RuntimeException("This registration cannot be changed anymore.");
+            }
+
+            $stmt = $this->db->prepare('SELECT * FROM green_event WHERE id = :id FOR UPDATE');
+            $stmt->execute(['id' => (int) $p['event_id']]);
+            $event = $stmt->fetch();
+            if (!$event || $event['status'] !== 'active') {
+                throw new RuntimeException("This event has been cancelled.");
+            }
+            if (strtotime($event['event_date']) <= time()) {
+                throw new RuntimeException("The event already started: you cannot change your registration anymore.");
+            }
+            if ($tickets === (int) $p['number_of_tickets']) {
+                throw new RuntimeException("You already have this number of tickets.");
+            }
+
+            // seats taken by the OTHER participants
+            $stmt = $this->db->prepare(
+                "SELECT COALESCE(SUM(number_of_tickets), 0) FROM event_participation
+                 WHERE event_id = :event AND status <> 'cancelled' AND id <> :id"
+            );
+            $stmt->execute(['event' => (int) $p['event_id'], 'id' => $id]);
+            $left = (int) $event['capacity'] - (int) $stmt->fetchColumn();
+            if ($tickets > $left) {
+                throw new RuntimeException("Only $left seat(s) available for your registration.");
+            }
+
+            $stmt = $this->db->prepare('UPDATE event_participation SET number_of_tickets = :tickets WHERE id = :id');
+            $stmt->execute(['tickets' => $tickets, 'id' => $id]);
+            $this->db->commit();
+            return [];
+        } catch (RuntimeException $e) {
+            $this->db->rollBack();
+            return [$e->getMessage()];
+        }
+    }
+
+    /**
      * The user cancels his own registration (only before the event)
      */
     public function cancel(int $id, int $userId, array $post): array

@@ -45,6 +45,20 @@ $pct       = $event->getCapacity() > 0 ? (int) round($event->getBookedTickets() 
                     <span class="ticket-label">Your ticket</span>
                     <b class="ticket-code"><?= e($myParticipation->getTicketCode()) ?></b>
                     <p><?= $myParticipation->getNumberOfTickets() ?> ticket(s) · <?= e(ucfirst($myParticipation->getStatus())) ?></p>
+                    <?php if ($myParticipation->getStatus() === 'registered' && !$event->isPast() && $event->getStatus() === 'active'):
+                        $maxEdit = min($maxTickets, $event->getSeatsLeft() + $myParticipation->getNumberOfTickets()); ?>
+                        <form method="POST" action="index.php?action=event_participation_update" class="ticket-edit" novalidate data-validate>
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= $myParticipation->getId() ?>">
+                            <div class="field">
+                                <label for="edit_tickets">Change the number of tickets</label>
+                                <input type="number" id="edit_tickets" name="number_of_tickets" min="1" max="<?= $maxEdit ?>"
+                                       value="<?= $myParticipation->getNumberOfTickets() ?>" data-ev-rules="required|range:1:<?= $maxEdit ?>">
+                                <small class="err"></small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block"><?= icon('edit', 16) ?> Update my registration</button>
+                        </form>
+                    <?php endif; ?>
                     <?php if ($myParticipation->getStatus() === 'registered' && !$event->isPast()): ?>
                         <form method="POST" action="index.php?action=event_cancel" data-confirm="Cancel your registration for this event?">
                             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">

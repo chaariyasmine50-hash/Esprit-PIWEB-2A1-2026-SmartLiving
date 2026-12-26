@@ -20,7 +20,7 @@ $labels = ['registered' => ['Registered', 't-teal'], 'attended' => ['Attended', 
     <?php $alertErrors = []; require __DIR__ . '/partials/alerts.php'; ?>
 
     <div class="card">
-        <table class="t">
+        <table class="t tickets-table">
             <thead>
             <tr><th>Event</th><th>Date</th><th>Tickets</th><th>Code</th><th>Status</th><th></th></tr>
             </thead>
@@ -34,6 +34,7 @@ $labels = ['registered' => ['Registered', 't-teal'], 'attended' => ['Attended', 
                     <td><span class="tag <?= $cls ?>"><?= e($label) ?></span></td>
                     <td>
                         <?php if ($p->getStatus() === 'registered' && strtotime($p->getEventDate()) > time()): ?>
+                            <a href="index.php?action=event&amp;id=<?= $p->getEventId() ?>" class="btn btn-outline btn-sm"><?= icon('edit', 14) ?> Edit</a>
                             <form method="POST" action="index.php?action=event_cancel" data-confirm="Cancel your registration?">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="id" value="<?= $p->getId() ?>">

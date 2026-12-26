@@ -78,6 +78,21 @@ switch ($action) {
         require __DIR__ . '/../views/event.php';
         return true;
 
+    // ---------------- change the number of tickets of my registration ----------------
+    case 'event_participation_update':
+        AuthController::requireAuth();
+
+        $p = $participationController->findById((int) ($_POST['id'] ?? 0));
+        if ($isPost && $p) {
+            $errors = $participationController->update($p->getId(), (int) $_SESSION['user_id'], $_POST);
+            AuthController::flash(empty($errors) ? 'success' : 'error', empty($errors) ? 'Your registration has been updated.' : $errors[0]);
+        }
+        if (($_POST['back'] ?? '') === 'my_tickets' || !$p) {
+            redirect('my_tickets');
+        }
+        redirect('event', '&id=' . $p->getEventId());
+        return true;
+
     // ---------------- cancel my registration ----------------
     case 'event_cancel':
         AuthController::requireAuth();
